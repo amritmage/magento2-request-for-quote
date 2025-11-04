@@ -1,0 +1,18 @@
+<?xml version="1.0"?>
+<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:module:Magento_Email:etc/email_templates.xsd">
+    
+    <template id="trade_quote_quote_admin_email_template" 
+              label="Trade Quote Admin Notification" 
+              file="admin_notification.html" 
+              type="html" 
+              module="Razecode_SimpleQuote" 
+              area="frontend"/>
+
+    <template id="trade_quote_quote_user_email_template" 
+              label="Trade Quote User Notification" 
+              file="user_notification.html" 
+              type="html" 
+              module="Razecode_SimpleQuote" 
+              area="frontend"/>
+
+</config>

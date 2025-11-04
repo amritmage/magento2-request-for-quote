@@ -1,0 +1,12 @@
+<?xml version="1.0"?>
+<page layout="1column" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:framework:View/Layout/etc/page_configuration.xsd">
+    <body>
+        <referenceContainer name="header-wrapper">
+            <block class="Razecode\SimpleQuote\Block\Trade\Quote\MyQuotesLink"
+                   name="block_header_top_left_custom"
+                   after="minicart"
+                   template="Razecode_SimpleQuote::quotes/my_quotes_link.phtml">
+            </block>
+        </referenceContainer>
+    </body>
+</page>

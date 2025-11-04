@@ -1,0 +1,55 @@
+<?php
+/**
+ * Copyright © Magento, Inc. All rights reserved.
+ * See COPYING.txt for license details.
+ */
+
+// @codingStandardsIgnoreFile
+
+?>
+<?php $_quotes = $block->getQuotes(); ?>
+<?= $block->getChildHtml('info') ?>
+<?php if ($_quotes && count($_quotes)): ?>
+    <div class="table-wrapper orders-history">
+        <table class="data table table-order-items history" id="my-orders-table">
+            <caption class="table-caption"><?=  __('My Quote Requests') ?></caption>
+            <thead>
+                <tr>
+                    <th scope="col" class="col id"><?=  __('Quote #') ?></th>
+                    <th scope="col" class="col date"><?=  __('Date') ?></th>
+                    <th scope="col" class="col shipping"><?=  __('Ship To') ?></th>
+                    <th scope="col" class="col total"><?=  __('Total Qty') ?></th>
+                    <th scope="col" class="col actions"><?=  __('Action') ?></th>
+                </tr>
+            </thead>
+            <tbody>
+                <?php foreach ($_quotes as $_quote): ?>
+                    <tr>
+                        <td data-th="<?= $block->escapeHtml(__('Quote #')) ?>" class="col id">
+                            <?= $_quote->getEntityId() ?>
+                        </td>
+                        <td data-th="<?= $block->escapeHtml(__('Date')) ?>" class="col date">
+                            <?= ($_quote->getConvertedAt()) ? $block->formatDate($_quote->getConvertedAt()) : '' ; ?>
+                        </td>
+                        <td data-th="<?= $block->escapeHtml(__('Ship To')) ?>" class="col shipping">
+                            <?= $block->getCustomerName($_quote->getCustomerId()) ?>
+                        </td>
+                        <td data-th="<?= $block->escapeHtml(__('Total Qty')) ?>" class="col total">
+                            <?= $_quote->getTotalQty() ?>
+                        </td>
+                        <td data-th="<?= $block->escapeHtml(__('Actions')) ?>" class="col actions">
+                            <a href="<?= $block->getViewUrl($_quote->getEntityId()) ?>" class="action view">
+                                <span><?= __('View Quote') ?></span>
+                            </a>
+                        </td>
+                    </tr>
+                <?php endforeach; ?>
+            </tbody>
+        </table>
+    </div>
+    <?php if ($block->getPagerHtml()): ?>
+        <div class="order-products-toolbar toolbar bottom"><?= $block->getPagerHtml() ?></div>
+    <?php endif ?>
+<?php else: ?>
+    <div class="message info empty"><span><?= __('No Quote requests found.') ?></span></div>
+<?php endif ?>

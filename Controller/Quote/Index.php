@@ -1,0 +1,22 @@
+<?php
+namespace Razecode\SimpleQuote\Controller\Quote;
+
+class Index extends \Magento\Customer\Controller\AbstractAccount
+{
+    protected $pageFactory;
+
+    public function __construct(
+        \Magento\Framework\App\Action\Context $context,
+        \Magento\Framework\View\Result\PageFactory $pageFactory
+    ) {
+        $this->pageFactory = $pageFactory;
+        return parent::__construct($context);
+    }
+
+    public function execute()
+    {
+        $resultPage = $this->pageFactory->create();
+        $resultPage->getConfig()->getTitle()->set(__('Prepare Quote'));
+        return $resultPage;
+    }
+}

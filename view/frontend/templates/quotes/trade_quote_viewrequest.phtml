@@ -1,0 +1,203 @@
+<?php
+/**
+ * Copyright © Magento, Inc. All rights reserved.
+ * See COPYING.txt for license details.
+ */
+
+// @codingStandardsIgnoreFile
+
+?>
+<?php 
+    $_quote = $block->getQuote(); 
+
+    $quoteAddress = $block->getQuoteAddress(); 
+
+    $quoteAdminDate = $block->formatDate(
+        $_quote->getConvertedAt(),
+        \IntlDateFormatter::MEDIUM,
+        true
+    );
+
+    $objectManager = \Magento\Framework\App\ObjectManager::getInstance();
+    $storeManager = $objectManager->get('Magento\Store\Model\StoreManagerInterface');
+    $currencyCode = $storeManager->getStore()->getCurrentCurrencyCode();
+    $currency = $objectManager->create('Magento\Directory\Model\CurrencyFactory')->create()->load($currencyCode);
+    $currencySymbol = $currency->getCurrencySymbol();
+?>
+
+<div class="order-details-items quoted-items">
+    <div class="order-title">
+        <strong><?= __('Quote Request #%1', $block->getQuoteId() ) ?></strong>
+    </div>
+</div>
+<div class="block">
+    <div class="block-title">
+        <strong><?= $block->escapeHtml(__('Quote Information')) ?></strong>
+    </div>
+    <div class="order-information">
+        <table class="order-information-table">
+            <tbody>
+                <tr>
+                    <th><?= $block->escapeHtml(__('Created At')) ?></th>
+                    <td><?= $quoteAdminDate; ?></td>
+                </tr>
+                <tr>
+                    <th><?= $block->escapeHtml(__('Total Qty')) ?></th>
+                    <td><?= $_quote->getTotalQty() ?></td>
+                </tr>
+                <tr>
+                    <th><?= $block->escapeHtml(__('Company Name')) ?></th>
+                    <td><?= __($_quote->getCompanyName()); ?></td>
+                </tr>
+            </tbody>
+        </table>    
+    </div>
+</div>
+
+<div class="block block-order-details-view">
+    <div class="block-title">
+        <strong><?= $block->escapeHtml(__('Address Information')) ?></strong>
+    </div>
+    <div class="block-content"> 
+        <div class="box box-order-shipping-address">
+            <strong class="box-title">
+                <span><?= $block->escapeHtml(__('Shipping Address')) ?></span>
+            </strong> 
+            <div class="box-content">
+                <address>
+                    <?php foreach ($quoteAddress as $_data): ?>
+                        <?= $block->escapeHtml(__($_data->getFirstname().' '.$_data->getLastname())) ?>
+                        <br/>
+                        <?= $block->escapeHtml(__($_data->getStreet())) ?>
+                        <br/>
+                        <?php if($_data->getCity()): ?>
+                            <?= $block->escapeHtml(__($_data->getCity())).', ' ?>
+                        <?php endif; ?>
+                        <?php if($_data->getRegion()): ?>
+                            <?= $block->escapeHtml(__($_data->getRegion())).', ' ?>
+                        <?php endif; ?>
+                        <?php if($_data->getPostcode()): ?>
+                            <?= $block->escapeHtml(__($_data->getPostcode())) ?>
+                        <?php endif; ?>
+                        <br/>
+                        <?php if($_data->getCountryId()): ?>
+                            <?= $block->escapeHtml(__($block->getCountryname($_data->getCountryId()))) ?>
+                        <?php endif; ?>
+                        <br/>
+                        <?= $_data->getTelephone(); ?>
+                    <?php endforeach; ?>
+                </address>
+            </div>
+        </div> 
+        <div class="box box-order-billing-address">
+            <strong class="box-title">
+                <span><?= $block->escapeHtml(__('Billing Address')) ?></span>
+            </strong> 
+            <div class="box-content">
+                <address>
+                    <?php foreach ($quoteAddress as $_data): ?>
+                        <?= $block->escapeHtml(__($_data->getFirstname().' '.$_data->getLastname())) ?>
+                        <br/>
+                        <?= $block->escapeHtml(__($_data->getStreet())) ?>
+                        <br/>
+                        <?php if($_data->getCity()): ?>
+                            <?= $block->escapeHtml(__($_data->getCity())).', ' ?>
+                        <?php endif; ?>
+                        <?php if($_data->getRegion()): ?>
+                            <?= $block->escapeHtml(__($_data->getRegion())).', ' ?>
+                        <?php endif; ?>
+                        <?php if($_data->getPostcode()): ?>
+                            <?= $block->escapeHtml(__($_data->getPostcode())) ?>
+                        <?php endif; ?>
+                        <br/>
+                        <?php if($_data->getCountryId()): ?>
+                            <?= $block->escapeHtml(__($block->getCountryname($_data->getCountryId()))) ?>
+                        <?php endif; ?>
+                        <br/>
+                        <?= $_data->getTelephone(); ?>
+                    <?php endforeach; ?>
+                </address>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="block block-order-details-view">
+    <div class="block-title">
+        <strong><?= $block->escapeHtml(__('Quote Items')) ?></strong>
+    </div>
+    <div class="table-wrapper order-items">
+        <table class="data table table-order-items" id="my-orders-table" summary="<?= __('Items Ordered') ?>">
+            <caption class="table-caption"><?= __('Items') ?></caption>
+            <thead>
+                <tr>
+                    <th class="col name"><?= $block->escapeHtml(__('Product Name')) ?></th>
+                    <th class="col sku"><?= $block->escapeHtml(__('SKU')) ?></th>
+                    <th class="col price"><?= $block->escapeHtml(__('Price')) ?></th>
+                    <th class="col price"><?= $block->escapeHtml(__('Quote Price')) ?></th>
+                    <th class="col qty"><?= $block->escapeHtml(__('Qty')) ?></th>
+                    <th class="col subtotal"><?= $block->escapeHtml(__('Subtotal')) ?></th>
+                </tr>
+            </thead>
+            <tbody>
+                <?php $items = $block->getQuoteItems(); ?>
+                <?php foreach ($items as $_item): ?>
+                    <tr id="order-item-row-<?= $_item->getId() ?>">
+                        <td class="col name" data-th="<?= $block->escapeHtml(__('Product Name')) ?>">
+                            <strong class="product name product-item-name">
+                                <?= $block->escapeHtml(__($_item->getName())) ?>
+                            </strong>
+                        </td>
+                        <td class="col sku" data-th="<?= $block->escapeHtml(__('SKU')) ?>">
+                            <?=  $_item->getSku() ?></td>
+                        <td class="col price" data-th="<?= $block->escapeHtml(__('Price')) ?>">
+                            <?php echo $currencySymbol.number_format($_item->getUnitPrice(), 2)?>
+                        </td>
+                        <td class="col quote price" data-th="<?= $block->escapeHtml(__('Quote Price')) ?>">
+                            <?php echo $currencySymbol.number_format($_item->getUnitPrice(), 2)?>
+                        </td>
+                        <td class="col qty" data-th="<?= $block->escapeHtml(__('Qty')) ?>">
+                            <?=  $_item->getQtyOrdered() ?>
+                        </td>
+                        <td class="col subtotal price" data-th="<?= $block->escapeHtml(__('Subtotal')) ?>">
+                            <?php echo $currencySymbol.number_format($_item->getNetCost(), 2)?>
+                        </td>
+                    </tr>
+                <?php endforeach; ?>
+            </tbody>
+            <?php if ($_quote->getQuoteType() == 'quote'): ?>
+                <tfoot>
+                    <tr class="subtotal">
+                        <th colspan="5" class="mark" scope="row"><?= $block->escapeHtml(__('Subtotal')) ?></th>
+                        <td class="col total price" data-th="<?= $block->escapeHtml(__('Subtotal')) ?>">
+                            <?= $currencySymbol.number_format($_quote->getSubtotal(), 2); ?>
+                        </td>
+                    </tr>
+                </tfoot>
+            <?php endif; ?>
+        </table>
+    </div>
+</div>
+
+<div class="block block-order-details-view">
+    <?php if ($block->getQuoteComment()): ?>
+        <div class="block-title">
+            <strong><?= $block->escapeHtml(__('Your Comment')) ?></strong>
+        </div>
+        <div class="block-content"> 
+            <ul class="note-list">
+                <li class="note-list-item"><span><?= __($block->getQuoteComment()) ?></span></li>
+            </ul>
+        </div>
+    <?php endif; ?>
+
+    <div class="actions-toolbar">
+        <div class="secondary">
+            <a class="action back" href="<?=  $block->getBackUrl() ?>">
+                <span><?= $block->getBackTitle() ?></span>
+            </a>
+        </div>
+    </div>
+</div>
+
+

@@ -1,0 +1,22 @@
+<?php //if ($block->isTradeEnabled() == 1): ?>
+    <div class="miniquote-wrapper minicart-wrapper">
+        <?php if ($block->isCustomerLoggedIn()): ?>
+            <?php if ($block->isQuoteEnabled() == 1): ?>
+                <div data-block="minicart1" class="minicart-wrapper-quote">
+                    <a class="my-quotes-link action" title="<?= __('Quickly prepare your quote.')?>" href="<?= $block->getQuotesUrl()?>" data-bind="scope: 'minicart_content'">
+                        <span class="text"><?= __('Quote') ?></span>
+                        <span class="counter qty empty">
+                            
+                            <!-- ko if: getCartParam('trade_quote_item_count') -->
+                                <span>(</span>
+                                    <span class="counter-label"><!-- ko text: getCartParam('trade_quote_item_count') --><!-- /ko --></span>
+                                <span>)</span>
+                            <!-- /ko -->
+                            
+                        </span>
+                    </a>
+                </div>
+            <?php endif; ?>
+        <?php endif; ?>       
+    </div>
+<?php //endif; ?>

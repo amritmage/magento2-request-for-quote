@@ -1,0 +1,36 @@
+<?xml version="1.0"?>
+<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:module:Magento_Backend:etc/menu.xsd">
+    <menu>
+        <add id="Razecode_SimpleQuote::quotes"
+             title="Quote Management"
+             module="Razecode_SimpleQuote"
+             translate="title"
+             parent="Magento_Sales::sales"
+             sortOrder="20"
+             resource="Razecode_SimpleQuote::quotes"/>
+
+        <add id="Razecode_SimpleQuote::trade_quotes"
+             title="Quote List"
+             module="Razecode_SimpleQuote"
+             sortOrder="10"
+             action="trade/quote/index"
+             parent="Razecode_SimpleQuote::quotes"
+             resource="Razecode_SimpleQuote::trade_quotes"/>
+
+        <add id="Razecode_SimpleQuote::trade_quote_requests"
+             title="Quote Requests List"
+             module="Razecode_SimpleQuote"
+             sortOrder="20"
+             action="trade/quote/requests"
+             parent="Razecode_SimpleQuote::quotes"
+             resource="Razecode_SimpleQuote::trade_quote_requests"/>
+
+        <add id="Razecode_SimpleQuote::config"
+             title="Settings"
+             module="Razecode_SimpleQuote"
+             sortOrder="30"
+             action="adminhtml/system_config/edit/section/trade_quote"
+             parent="Razecode_SimpleQuote::quotes"
+             resource="Razecode_SimpleQuote::config"/>
+    </menu>
+</config>

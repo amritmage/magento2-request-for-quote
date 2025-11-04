@@ -1,0 +1,599 @@
+<?php if ($block->isQuoteEnabled() == 1 && $block->isCustomerLoggedIn()): ?>
+    <?php $items = $block->getQuoteItems(); ?>
+    <?php if ($block->isDisplayFlyEnabled() == 1): ?>
+        <div class="quote-search-form-container">
+            <div class="fly-title <?php if (count($items) < 1) {
+                echo 'active';
+                                  } ?>">
+                <?= $block->escapeHtml(__('Add items to quote on the fly!')) ?>
+                <span></span>
+            </div>
+            <div class="add-items-on-fly-div" style="<?php if (count($items) > 0) {
+                echo 'display:none';
+                                                     } ?>">
+                <form id="quote-search-form" method="post">
+                    <div class="add-items-on-fly">
+                        <div class="form-row">
+                            <div class="form-group col-md-6 required">
+                                <label class="label">
+                                    <?= $block->escapeHtml(__('Description')) ?>
+                                    <span class="required">*</span>
+                                </label>
+                                <div class="control">
+                                    <input type="text" name="name" class="description_fly required">
+                                    <span class="icon ic ic-search ib ib-square ib-hover" id="g-search-button"></span>
+                                
+                                    <div class="mage-error" generated="true" id="description_fly-error"
+                                         style="display: none;"><?= $block->escapeHtml(__('This is a required field.')) ?>
+                                    </div>
+                                    <div class="quote-search-results">
+                                        <span id="searchLoader"
+                                          style="display: none;"><?= $block->escapeHtml(__('Please Wait...')) ?></span>
+                                        <ul class="quote-search-result-lists"></ul>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="form-group col-md-3">
+                                <label class="label"><?= $block->escapeHtml(__('Qty')) ?></label>
+                                <div class="control">
+                                    <input type="number" name="qty_ordered" size="4" class="qty_fly" value="1">
+                                </div>
+                            </div>
+                            <div class="form-group col-md-3 action_wrapp">
+                                <label class="label"><?= $block->escapeHtml(__('Action')) ?></label>
+                                <div class="control">
+                                    <input type="hidden" name="product_id" class="item_id_fly" value="">
+                                    <input type="hidden" name="sku" class="sku_fly" value="">
+                                    <a href="javascript:void(0)"
+                                       class="action-add-fly"><?= $block->escapeHtml(__('Add Item')) ?></a>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="form-help">
+                            <p class="help-text"><?= $block->escapeHtml(__('* Please enter product SKU and hit ENTER to search for product. Or just enter your product\'s description and add item.')) ?></p>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+    <?php endif; ?>
+
+    <div class="cart-container quote-items-container" id="trade_account_quote">
+
+        <form class="form-cart"
+              action="<?= $block->getFormAction(); ?>"
+              id="trade_account"
+              method="post">
+
+            <input type="hidden" name="form_key" value="<?= $block->getFormKey() ?>"/>
+
+            <div class="cart table-wrapper">
+                <table id="shopping-quote-table" class="cart items data table">
+                    <caption role="heading" aria-level="2" class="table-caption">
+                        <?= $block->escapeHtml(__('Quote Items')) ?>
+                    </caption>
+                    <thead>
+                    <tr>
+                        <th class="col item" colspan="2" scope="col">
+                            <span><?= $block->escapeHtml(__('Products')) ?></span>
+                        </th>
+                        <th class="col price" scope="col">
+                            <span>Original Price</span>
+                        </th>
+                        <th class="col price quote_price" scope="col">
+                            <span>Quote Price</span>
+                        </th>
+                        <th class="col qty" scope="col">
+                            <span><?= $block->escapeHtml(__('Quantity')) ?></span>
+                        </th>
+                        <th class="col subtotal" scope="col"><span>Subtotal</span></th>
+                        <th class="col action"></th>
+                    </tr>
+                    </thead>
+                    <tbody class="cart item">
+                    <?php if (count($items) > 0): ?>
+                        <?php foreach ($items as $item) { ?>
+                            <tr class="item-info">
+                                <td class="product-image">
+                                    <?php if ($item->getProductId() != 0): ?>
+                                        <span class="product-image-container">
+                                            <img class="product-image" 
+                                                 src="<?php echo $block->getProductImage($item->getSku(), 'category_page_list')->getImageUrl(); ?>" 
+                                                 alt="<?php echo $block->escapeHtml($item->getName()) ?>"/>
+                                        </span>
+                                    <?php else: ?>
+                                        &nbsp;
+                                    <?php endif; ?>
+                                </td>
+                                <td class="product-description">
+                                    <?php if ($item->getProductId() != 0): ?>
+                                        <a href="<?= $block->getProductUrl($item->getSku()) ?>">
+                                            <div class="product-item-details">
+                                                <?= $block->escapeHtml(__($item->getName())) ?>
+                                            </div>
+                                        </a>
+                                    <?php else: ?>
+                                        <div class="product-item-details">
+                                            <?= $block->escapeHtml(__($item->getName())) ?>
+                                        </div>
+                                    <?php endif; ?>
+                                </td>
+                                <td class="col price" data-th="Price">
+                                    <span class="price-excluding-tax" data-label="Excl. Tax">
+                                        <span class="cart-price"><span class="price">
+                                            <?= $this->helper('Magento\Framework\Pricing\Helper\Data')->currency($item->getUnitPrice(), true, false); ?>
+                                        </span></span>
+                                    </span>
+                                </td>
+                                <td class="col quote_price qty" data-th="QuotePrice">
+                                    <div class="field quote_price">
+                                        <label class="label" for="cart-quote_price">
+                                            <span>Qty</span>
+                                        </label>
+                                        <div class="control quote_price">
+                                            <span style="font-size: 1.8rem; font-weight: 700; color: #666666">$ </span>
+                                            <input id="cart-quote_price" name="quote[<?= (int)$item->getItemId() ?>][quote_price]" data-cart-item-id="" value="<?= $item->getUnitPrice() ?>" type="number" title="Quote Price" class="input-text price" step="any" data-validate="{required:true,'validate-greater-than-zero':true}" data-role="cart-item-quote-price" style="width: 100px">
+                                        </div>
+                                    </div>
+                                </td>
+                                <td class="product-qty">
+                                    <div class="control qty">
+                                        <input id="quote-<?= (int)$item->getItemId() ?>-qty"
+                                               name="quote[<?= (int)$item->getItemId() ?>][qty]"
+                                               value="<?= (int)$item->getQtyOrdered() ?>"
+                                               type="number"
+                                               size="4"
+                                               title="<?= $block->escapeHtml(__('Qty')) ?>"
+                                               class="input-text qty"
+                                               data-validate="{required:true,'validate-greater-than-zero':true}"
+                                               data-role="quote-item-qty"/>
+                                    </div>
+                                </td>
+                                <td class="col price" data-th="Price">
+                                    <span class="price-excluding-tax" data-label="Excl. Tax">
+                                        <span class="cart-price"><span class="price">
+                                            <?php $subtotal = $item->getUnitPrice()*(int)$item->getQtyOrdered(); ?>
+                                            <?= $this->helper('Magento\Framework\Pricing\Helper\Data')->currency($subtotal, true, false); ?>
+                                        </span></span>
+                                    </span>
+                                </td>
+                                <td>
+                                    <a href="javascript:void(0)" title="<?= $block->escapeHtml(__('Remove item')) ?>"
+                                       class="action action-delete" id="<?= (int)$item->getItemId() ?>">
+                                        <i class="fa fa-trash"></i>
+                                    </a>
+                                </td>
+                            </tr>
+                        <?php } ?>
+                    <?php else: ?>
+                        <tr>
+                            <td colspan="4">
+                                <div class="messages">
+                                    <div class="message-warning warning message" data-ui-id="message-warning">
+                                        <div><?= $block->escapeHtml(__('You have no items in your quote.')) ?></div>
+                                    </div>
+                                </div>
+                            </td>
+                        </tr>
+                    <?php endif; ?>
+                    </tbody>
+                </table>
+            </div>
+            <div class="cart main actions col-md-12">
+                <?php if ($block->getContinueShoppingUrl()): ?>
+                    <a class="action continue"
+                       href="<?= $block->escapeUrl($block->getContinueShoppingUrl()) ?>"
+                       title="<?= $block->escapeHtml(__('Continue Shopping')) ?>">
+                        <span><?= __('Continue Shopping') ?></span>
+                    </a>
+                <?php endif; ?>
+                <input type="hidden" name="update_quote_action" id="event" value="">
+                <button type="submit"
+                        name="update_quote_action"
+                        data-quote-empty=""
+                        value="empty_quote"
+                        title="<?= $block->escapeHtml(__('Clear Quote')) ?>"
+                        class="action clear"
+                        id="empty_quote_button"
+                        onclick="getValue('empty_quote')"
+                        <?php if (count($items) < 1) {
+                            echo 'disabled';
+                        } ?>>
+                    <span><?= $block->escapeHtml(__('Clear Quote')) ?></span>
+                </button>
+                <button type="submit"
+                        name="update_quote_action"
+                        data-quote-item-update=""
+                        value="update_qty"
+                        title="<?= $block->escapeHtml(__('Update Quote')) ?>"
+                        class="action update"
+                        onclick="getValue('update_qty')"
+                        <?php if (count($items) < 1) {
+                            echo 'disabled';
+                        } ?>>
+                    <span><?= $block->escapeHtml(__('Update Quote')) ?></span>
+                </button>
+                <input type="hidden" value="" id="update_quote_action_container" data-quote-item-update=""/>
+            </div>
+        </form>
+
+        <p class="quote-info-text"><?= $block->escapeHtml(__("When you are happy with your products please fill in the fields below, click 'Request Quote' and a member of our team will respond with a price and delivery information.")) ?></p>
+
+        <form class="form-cart"
+              action="<?= $block->getFormAction(); ?>"
+              id="trade_account_submit"
+              method="post"
+              data-hasrequired="<?php echo $block->escapeHtmlAttr(__('* Required Fields')) ?>"
+              data-mage-init='{"validation":{}}'>
+
+            <input type="hidden" name="form_key" value="<?= $block->getFormKey() ?>"/>
+
+            <input type="hidden" name="quote_id" value="<?= $block->getQuoteIdFromCustomer() ?>"/>
+
+            <div class="address-option-container col-md-12">
+
+                <fieldset class="fieldset address-required-fieldset">
+
+                    <div class="field quote-name-field required">
+                        <label for="quote_name"
+                               class="label"><span><?= $block->escapeHtml(__('Quote Name')) ?></span></label>
+                        <div class="control">
+                            <input name="quote_name" autocomplete="off" id="quote_name"
+                                   value=""
+                                   title="<?= $block->escapeHtmlAttr(__('Quote/Order Name')) ?>"
+                                   data-validate="{required:true}"
+                                   class="input-text" type="text">
+                        </div>
+                    </div>
+
+                    <div class="field address-option-field required">
+                        <label for="address_id"
+                               class="label"><span><?= $block->escapeHtml(__('Delivery Address')) ?></span></label>
+                        <div class="control">
+                            <select id="address_id" class="input-select" name="address_id"
+                                    data-validate="{required:true}">
+                                <option value=""><?= $block->escapeHtml(__('Select Address')); ?></option>
+                                <?php foreach ($block->getCustomerAddresses() as $addressId => $address) { ?>
+                                    <option value="<?= $block->escapeHtmlAttr($addressId) ?>">
+                                        <?= $block->escapeHtml($address); ?>
+                                    </option>
+                                <?php } ?>
+                                <option value="new"><?= $block->escapeHtml(__('New Address')); ?></option>
+                            </select>
+                        </div>
+                    </div>
+
+                </fieldset>
+
+                <fieldset class="fieldset new-address-field" style="display: none;">
+
+                    <div class="field col-md-6 required">
+                        <label for="forename"
+                               class="label"><span><?= $block->escapeHtml(__('Forename')) ?></span></label>
+                        <div class="control">
+                            <input name="forename" autocomplete="forename" id="forename"
+                                   value="<?= $block->getForename(); ?>"
+                                   title="<?= $block->escapeHtmlAttr(__('Forename')) ?>"
+                                   class="input-text required" type="text">
+                        </div>
+                    </div>
+
+                    <div class="field col-md-6 required">
+                        <label for="surname" class="label"><span><?= $block->escapeHtml(__('Surname')) ?></span></label>
+                        <div class="control">
+                            <input name="surname" id="surname"
+                                   title="<?= $block->escapeHtmlAttr(__('Surname')) ?>" class="input-text required"
+                                   autocomplete="off"
+                                   type="text" value="<?= $block->escapeHtmlAttr($block->getSurname()); ?>">
+                        </div>
+                    </div>
+
+                    <div class="field col-md-6 required">
+                        <label for="company" class="label"><span><?= $block->escapeHtml(__('Company')) ?></span></label>
+                        <div class="control">
+                            <input name="company" id="company" title="<?= $block->escapeHtmlAttr(__('Company')) ?>"
+                                   class="input-text required" autocomplete="off"
+                                   type="text"
+                                   value="<?= $block->escapeHtmlAttr($block->getCompany()); ?>">
+                        </div>
+                    </div>
+
+                    <div class="field col-md-6 required">
+                        <label for="telephone"
+                               class="label"><span><?= $block->escapeHtml(__('Telephone')) ?></span></label>
+                        <div class="control">
+                            <input name="telephone"
+                                   title="<?= $block->escapeHtmlAttr(__('Telephone')) ?>"
+                                   id="telephone"
+                                   class="input-text required"
+                                   autocomplete="off"
+                                   type="text" value="<?= $block->escapeHtmlAttr($block->getTelephone()); ?>">
+                        </div>
+                    </div>
+
+                    <div class="field col-md-6 required">
+                        <label for="address-line-1"
+                               class="label"><span><?= $block->escapeHtml(__('Address Line 1')) ?></span></label>
+                        <div class="control">
+                            <input name="address_line_1"
+                                   title="<?= $block->escapeHtmlAttr(__('Address Line 1')) ?>"
+                                   id="address-line-1"
+                                   class="input-text required" autocomplete="off"
+                                   type="text" value="<?= $block->escapeHtmlAttr($block->getAddressLine1()); ?>">
+                        </div>
+                    </div>
+
+                    <div class="field col-md-6">
+                        <label for="address-line-2"
+                               class="label"><span><?= $block->escapeHtml(__('Address Line 2')) ?></span></label>
+                        <div class="control">
+                            <input name="address_line_2"
+                                   title="<?= $block->escapeHtmlAttr(__('Address Line 2')) ?>"
+                                   id="address-line-2"
+                                   class="input-text" autocomplete="off"
+                                   type="text" value="<?= $block->escapeHtmlAttr($block->getAddressLine2()); ?>">
+                        </div>
+                    </div>
+
+                    <div class="field col-md-6 required">
+                        <label for="city" class="label"><span><?= $block->escapeHtml(__('City')) ?></span></label>
+                        <div class="control">
+                            <input name="city"
+                                   title="<?= $block->escapeHtmlAttr(__('City')) ?>"
+                                   id="city"
+                                   class="input-text required" autocomplete="off"
+                                   type="text" value="<?= $block->escapeHtmlAttr($block->getCity()); ?>">
+                        </div>
+                    </div>
+
+                    <div class="field col-md-6 required">
+                        <label for="country" class="label"><span><?= $block->escapeHtml(__('Country')) ?></span></label>
+                        <div class="control">
+                            <select name="country_id" id="country" class="input-select required">
+                                <option value=""><?= $block->escapeHtml(__('Select Country')); ?></option>
+                                <?php foreach ($block->getCountries() as $countryArray) { ?>
+                                    <option value="<?= $block->escapeHtmlAttr($countryArray['value']) ?>" <?= ($countryArray['value'] == $block->getCountry()) ? "selected" : ''; ?>>
+                                        <?= $block->escapeHtml($countryArray['label']); ?>
+                                    </option>
+                                <?php } ?>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="field col-md-6 required">
+                        <label for="postcode"
+                               class="label"><span><?= $block->escapeHtml(__('Postcode')) ?></span></label>
+                        <div class="control">
+                            <input name="postcode"
+                                   title="<?= $block->escapeHtmlAttr(__('Postcode')) ?>"
+                                   id="postcode"
+                                   class="input-text required"
+                                   autocomplete="off"
+                                   type="text"
+                                   value="<?= $block->escapeHtmlAttr($block->getPostcode()); ?>">
+                        </div>
+                    </div>
+                </fieldset>
+
+                <fieldset class="fieldset">
+                    <div class="field quote-comment-field">
+                        <label for="quote_comment"
+                               class="label"><span><?= $block->escapeHtml(__('Quote Comment')) ?></span></label>
+                        <div class="control">
+                            <textarea name="quote_comment" autocomplete="off" id="quote_comment"
+                                      title="<?= $block->escapeHtmlAttr(__('Quote Comment')) ?>"
+                                      class="input-textarea"
+                                      maxlength="255"></textarea>
+                        </div>
+                    </div>
+                </fieldset>
+
+            </div>
+
+            <input type="hidden" name="update_quote_action" id="event" value="submit_quote">
+            <div class="cart update_quote_action col-md-12">
+                <button type="submit"
+                        name="quote_action"
+                        data-quote-item-submit=""
+                        value="submit_quote"
+                        title="<?= $block->escapeHtml(__('Request Quote')) ?>"
+                        class="action submit primary"
+                        id="submit_quote"
+                    <?php if (count($items) < 1) {
+                        echo 'disabled';
+                    } ?>>
+                    <span><?= $block->escapeHtml(__('Request Quote')) ?></span>
+                </button>
+            </div>
+
+        </form>
+
+    </div>
+    <script type="text/javascript">
+        require([
+            'jquery',
+            'mage/mage'
+        ], function ($) {
+            var dataForm = $('#trade_account_submit');
+            dataForm.mage('validation', {});
+        });
+    </script>
+
+    <script type="text/javascript">
+
+        function getValue(value) {
+            document.getElementById("event").value = value;
+        }
+
+        require(["jquery"], function ($) {
+            $(document).ready(function () {
+
+                $.fn.removeItemPostFunction = function (itemId) {
+                    var posturl = "<?php echo $block->getUrl() . 'trade/quote/deletequoteitem'?>";
+                    $.ajax({
+                        url: posturl,
+                        type: 'POST',
+                        dataType: 'json',
+                        data: {item_id: itemId},
+                        complete: function (response) {
+                            item = response.responseJSON.item;
+                            location.reload();
+                        },
+                        error: function (xhr, status, errorThrown) {
+                            $('.messages').html('There was an error while saving. Please try again');
+                        }
+                    });
+                }
+
+                $(".action-delete").click(function () {
+                    if (!confirm('<?= __("Are you sure?")?>')) {
+                        return;
+                    }
+                    var itemId = $(this).attr('id');
+                    $.fn.removeItemPostFunction(itemId);
+                });
+
+                $.fn.searchItemFunction = function (search_text) {
+                    var posturl = "<?php echo $block->getUrl() . 'trade/quote/productsearch'?>";
+                    $.ajax({
+                        url: posturl,
+                        type: 'POST',
+                        dataType: 'json',
+                        data: {'search_text': search_text},
+                        beforeSend: function () {
+                            $('#searchLoader').show();
+                        },
+                        complete: function (response) {
+                            $('#searchLoader').hide();
+                            item = response.responseJSON.item;
+                            $('.quote-search-result-lists').html(item);
+                        },
+                        error: function (xhr, status, errorThrown) {
+                            $('.messages').html('An error occurred.');
+                            $('#quote-search-form .quote-search-results').hide();
+                        }
+                    });
+                }
+
+                $('#quote-search-form input.description_fly').on('keyup', function (e) {
+                    var keyCode = e.keyCode || e.which;
+                    if (keyCode === 13) {
+                        var name = $('#quote-search-form input.description_fly').val();
+                        if (name == '') {
+                            $('#quote-search-form input.description_fly').addClass('mage-error');
+                            $('#quote-search-form #description_fly-error').show();
+                            $('.quote-search-result-lists').empty();
+                            e.preventDefault();
+                        } else {
+                            $('#quote-search-form input.description_fly').removeClass('mage-error');
+                            $('#quote-search-form #description_fly-error').hide();
+
+                            var search_text = $(".description_fly").val();
+                            $.fn.searchItemFunction(search_text);
+                        }
+
+                    }
+
+                });
+
+                $('#quote-search-form #g-search-button').click(function (e) {
+                    
+                    var name = $('#quote-search-form input.description_fly').val();
+                    if (name == '') {
+                        $('#quote-search-form input.description_fly').addClass('mage-error');
+                        $('#quote-search-form #description_fly-error').show();
+                        $('.quote-search-result-lists').empty();
+                        e.preventDefault();
+                    } else {
+                        $('#quote-search-form input.description_fly').removeClass('mage-error');
+                        $('#quote-search-form #description_fly-error').hide();
+
+                        var search_text = $(".description_fly").val();
+                        $.fn.searchItemFunction(search_text);
+                    }
+
+                });
+
+                $("body").on("click", ".quote-search-result-lists li", function (e) {
+                    var name = $(this).html();
+                    var id = $(this).attr('value');
+                    var sku = $(this).attr('id');
+                    $('#quote-search-form input.description_fly').val(name);
+                    $('#quote-search-form input.item_id_fly').val(id);
+                    $('#quote-search-form input.sku_fly').val(sku);
+                    $('.quote-search-result-lists').empty();
+                    $('.action-add-fly').show();
+                });
+
+                $.fn.addItemPostFunction = function (itemId) {
+                    var posturl = "<?php echo $block->getUrl() . 'trade/quote/addtoquote'?>";
+                    $.ajax({
+                        url: posturl,
+                        type: 'POST',
+                        dataType: 'json',
+                        data: $('#quote-search-form').serialize(),
+                        beforeSend: function () {
+                            $('body').trigger('processStart');
+                        },
+                        complete: function (response) {
+                            $('body').trigger('processStop');
+                            location.reload();
+                        },
+                        error: function (xhr, status, errorThrown) {
+                            //$('.messages').html('There was an error while saving. Please try again');
+                        }
+                    });
+                }
+
+                $(".action-add-fly").click(function (e) {
+                    var name = $('#quote-search-form input.description_fly').val();
+                    if (name == '') {
+                        $('#quote-search-form input.description_fly').addClass('mage-error');
+                        $('#quote-search-form #description_fly-error').show();
+                        e.preventDefault();
+                    } else {
+                        $('#quote-search-form input.description_fly').removeClass('mage-error');
+                        $('#quote-search-form #description_fly-error').hide();
+                        var itemId = $('#quote-search-form input.item_id_fly').val();
+                        $.fn.addItemPostFunction(itemId);
+                    }
+                });
+
+                $('#address_id').on('change', function () {
+                    var addressId = this.options[this.selectedIndex].value;
+                    if (addressId == 'new') {
+                        $('.new-address-field').show();
+                    } else {
+                        $('.new-address-field').hide();
+                    }
+                });
+
+                $("#trade_account_submit").submit(function (e) {
+                    var addressOption = $("#address_id option:selected").val();
+                    var event = $('#event').val();
+
+                    var empty_flds = 0;
+                    $(".required").each(function () {
+                        if (!$.trim($(this).val())) {
+                            empty_flds++;
+                        }
+                    });
+
+                    if (addressOption == '' && empty_flds != 0) {
+                        e.preventDefault();
+                    }
+
+                });
+
+                $(".fly-title").click(function () {
+                    $(".add-items-on-fly-div").toggle();
+                    $(".fly-title").toggleClass('active');
+                });
+
+            });
+        });
+    </script>
+<?php else: ?>
+    <a class="login-to-quote"
+       href="<?php echo $block->getBaseUrl(); ?>customer/account/login"><?= $block->escapeHtml(__('Login to add items to quote')) ?></a>
+<?php endif; ?>

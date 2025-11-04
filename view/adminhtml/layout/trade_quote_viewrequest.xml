@@ -1,0 +1,31 @@
+<?xml version="1.0"?>
+<page xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" layout="admin-2columns-left" xsi:noNamespaceSchemaLocation="urn:magento:framework:View/Layout/etc/page_configuration.xsd">
+    <update handle="sales_order_transactions_grid_block"/>
+    <head>
+        <link src="Magento_Sales::js/bootstrap/order-create-index.js"/>
+        <link src="Magento_Sales::js/bootstrap/order-post-action.js"/>
+    </head>
+    <body>
+        <referenceContainer name="admin.scope.col.wrap" htmlClass="admin__old" /> <!-- ToDo UI: remove this wrapper with old styles removal. The class name "admin__old" is for tests only, we shouldn't use it in any way -->
+
+        <referenceContainer name="content">
+            <block class="Razecode\SimpleQuote\Block\Adminhtml\Quote\ViewRequest" name="quote_view"/>
+        </referenceContainer>
+        <referenceContainer name="left">
+            <block class="Razecode\SimpleQuote\Block\Adminhtml\Quote\ViewRequest\Tabs" name="quote_tabs">
+                <block class="Razecode\SimpleQuote\Block\Adminhtml\Quote\ViewRequest\Tab\Info" name="quote_tab_info" template="Razecode_SimpleQuote::quote/viewrequest/tab/info.phtml">
+                    <block class="Razecode\SimpleQuote\Block\Adminhtml\Quote\ViewRequest\Info" name="quote_info" template="Razecode_SimpleQuote::quote/viewrequest/info.phtml">
+                    </block>
+                </block>
+                <action method="addTab">
+                    <argument name="name" xsi:type="string">quote_info</argument>
+                    <argument name="block" xsi:type="string">quote_tab_info</argument>
+                </action>
+
+            </block>
+        </referenceContainer>
+        <referenceBlock name="head.components">
+            <block class="Magento\Framework\View\Element\Js\Components" name="sales_page_head_components" template="Magento_Sales::page/js/components.phtml"/>
+        </referenceBlock>
+    </body>
+</page>

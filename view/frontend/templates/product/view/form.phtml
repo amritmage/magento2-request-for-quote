@@ -1,0 +1,105 @@
+<?php
+/**
+ * Copyright © Magento, Inc. All rights reserved.
+ * See COPYING.txt for license details.
+ */
+
+// @codingStandardsIgnoreFile
+
+/**
+ * Product view template
+ *
+ * @var $block \Magento\Catalog\Block\Product\View
+ */
+?>
+<?php $helper = $this->helper('Razecode\SimpleQuote\Helper\Data'); ?>
+<?php if ($helper->isQuoteEnabled() == 1): ?>
+
+    <?php $_product = $block->getCurrentProduct(); ?>
+
+    <div class="product-add-form checking">
+        <?php if ($helper->isCustomerLoggedIn()): ?>
+            <form action="<?= $block->getQuoteFormAction() ?>" 
+                  method="post"
+                  id="product_addtoquote_form">
+                <input type="hidden" name="name" value="<?= $block->escapeHtml($_product->getName()) ?>"/>
+                <input type="hidden" name="product_id" value="<?= $_product->getId() ?>"/>
+                <input type="hidden" name="sku" value="<?= $_product->getSku() ?>"/>
+                <?= $block->getBlockHtml('formkey') ?>
+                <?= $block->getChildHtml('form_top') ?>
+
+                <div class="box-tocart">
+                    <div class="fieldset">
+                        <div class="field qty">
+                            <label class="label" for="qty">
+                                <span><?= __('Qty') ?></span>
+                            </label>
+                            <div class="control">
+                                <input type="number"
+                                       name="qty_ordered"
+                                       id="qty"
+                                       value="<?= $block->getProductDefaultQty($_product->getSku()) * 1 ?>"
+                                       title="<?= __('Qty') ?>"
+                                       class="input-text qty"
+                                       data-validate="<?= $block->escapeHtml(json_encode($block->getQuantityValidators())) ?>"
+                                />
+                            </div>
+                        </div>
+                        <div class="actions">
+                            <button type="submit"
+                                    title="<?= __('Add to Quote') ?>"
+                                    class="action primary toquote"
+                                    id="product-addtocart-button2">
+                                <span><?= __('Add to Quote') ?></span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                <script type="text/x-magento-init">
+                {
+                    "#product_addtoquote_form": {
+                        "catalogAddToQuote": {
+                            "bindSubmit": true
+                        }
+                    }
+                }
+                </script>
+                <?= $block->getChildHtml('form_bottom') ?>
+            </form>
+
+        <?php else: ?>
+            <a class="login-to-quote action primary tocart trade"
+               href="<?php echo $block->getBaseUrl(); ?>customer/account/login"><?php echo __('Login to Quote') ?></a>
+        <?php endif; ?>
+
+    </div>
+<?php endif; ?>
+<script>
+    require(['jquery', 'jquery/ui'], function ($) {
+        $(document).ready(function () {
+            $('.read-more-additional').on('click', function (event) {
+                $('.hide-additional').show();
+                $('.read-less-additional').show();
+                $('.read-more-additional').hide();
+            });
+            $('.read-less-additional').on('click', function (event) {
+               $('.hide-additional').hide();
+               $('.read-less-additional').hide();
+               $('.read-more-additional').show();
+            });
+            $('.show-tabs a.switch').on('click', function (event) {
+               if($(this).parent('div').hasClass('active')){
+                   event.stopImmediatePropagation();
+               }
+            });
+        });
+    });
+</script>
+
+<style type="text/css">
+    .box-tocart .action.toquote {
+        line-height: 2.2rem;
+        padding: 14px 17px;
+        font-size: 1.8rem;
+    }
+</style>

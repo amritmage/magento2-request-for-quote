@@ -1,0 +1,23 @@
+<?xml version="1.0"?>
+<page layout="1column" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:framework:View/Layout/etc/page_configuration.xsd">
+    <body>
+        <!-- <referenceContainer name="product.info.main">
+        	<block class="Razecode\SimpleQuote\Block\Trade\Quote\Form" 
+        		   name="product.add.quote.form" 
+        		   after="product.info.price"
+        		   template="Razecode_SimpleQuote::product/view/form.phtml">
+	        </block>
+        </referenceContainer> -->
+
+        <referenceBlock name="product.info.addtocart">
+            <action method="setTemplate">
+                <argument name="template" xsi:type="string">Razecode_SimpleQuote::product/view/addtocart.phtml</argument>
+            </action>
+        </referenceBlock>
+        <referenceBlock name="product.info.addtocart.additional">
+            <action method="setTemplate">
+                <argument name="template" xsi:type="string">Razecode_SimpleQuote::product/view/addtocart.phtml</argument>
+            </action>
+        </referenceBlock>
+    </body>
+</page>

@@ -1,0 +1,12 @@
+<?php if ($block->isQuoteEnabled() == 1 && $block->isCustomerLoggedIn()): ?>
+    <?php
+        $quoteId = $block->getCustomerSession()->getQuoteId();
+        $referenceUrl = $block->getQuoteHistoryUrl(). '/'. $quoteId;
+    ?>
+    <div class="checkout-success">
+        <p><?= $block->escapeHtml(__('Your quote reference number is: ')) ?>
+            <a href="<?= $referenceUrl ?>"><?= $block->escapeHtml(__('Quote #%1', $quoteId)) ?></a>
+        </p>
+        <p><?= $block->escapeHtml(__('We\'ll email you a quote confirmation with details.')) ?></p>
+    </div>
+<?php endif; ?>

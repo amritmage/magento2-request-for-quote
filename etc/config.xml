@@ -1,0 +1,13 @@
+<?xml version="1.0"?>
+<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:module:Magento_Store:etc/config.xsd">
+    <default>
+        <trade_quote>
+            <quote>
+                <enable>0</enable>
+                <admin_email_template>trade_quote_quote_admin_email_template</admin_email_template>
+                <user_email_template>trade_quote_quote_user_email_template</user_email_template>
+                <display_fly>1</display_fly>
+            </quote>
+        </trade_quote>
+    </default>
+</config>

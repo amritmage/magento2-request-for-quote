@@ -1,0 +1,171 @@
+<?php $_quote = $block->getQuote() ?>
+<?php
+$quoteAdminDate = $block->formatDate(
+    $_quote->getCreatedAt(),
+    \IntlDateFormatter::MEDIUM,
+    true
+);
+?>
+<section class="admin__page-section order-view-account-information">
+    <div class="admin__page-section-title">
+        <span class="title"><?php echo __('Quote & Account Information') ?></span>
+    </div>
+    <div class="admin__page-section-content">
+        <div class="admin__page-section-item order-information">
+            <div class="admin__page-section-item-title">
+                <span class="title">
+                    <?php echo __('Trade Quote Request #%1', $_quote->getEntityId()) ?>
+                </span>
+            </div>
+            <div class="admin__page-section-item-content">
+                <table class="admin__table-secondary order-information-table">
+                    <tbody>
+                        <tr>
+                           <th><?= $block->escapeHtml(__('Quote Date')) ?></th>
+                           <td><?= $quoteAdminDate ?></td>
+                        </tr>
+                        <tr>
+                            <th><?= $block->escapeHtml(__('Quote Status')) ?></th>
+                            <td><?= __($block->getQuoteStatus($_quote->getStatus())); ?></td>
+                        </tr>
+                        <tr>
+                            <th><?= $block->escapeHtml(__('Quote Reference')) ?></th>
+                            <td><?php echo __($_quote->getRefNo()); ?></td>
+                        </tr>
+                        <tr>
+                            <th><?= $block->escapeHtml(__('Total Qty')) ?></th>
+                            <td><?= $_quote->getTotalQty() ?></td>
+                        </tr>
+                    </tbody>
+                </table>    
+            </div>
+        </div>
+    
+        <div class="admin__page-section-item order-account-information">
+            <div class="admin__page-section-item-title">
+                <span class="title"><?= $block->escapeHtml(__('Account Information')) ?></span>
+            </div>
+            <div class="admin__page-section-item-content">
+            <table class="admin__table-secondary order-account-information-table">
+                <tbody>
+                    <tr>
+                        <th><?= $block->escapeHtml(__('Customer Name')) ?></th>
+                        <td>
+                            <?php if ($block->getCustomerName($_quote->getCustomerId())): ?>
+                                <a href="<?= $block->getCustomerLink($_quote->getCustomerId()); ?>">
+                                    <?= $block->getCustomerName($_quote->getCustomerId()); ?>
+                                </a>
+                            <?php endif; ?>
+                        </td>
+                    </tr>
+                    <tr>
+                       <th><?= $block->escapeHtml(__('Customer Number')) ?></th>
+                       <td><?= __($_quote->getCustomerNumber()); ?></td>
+                    </tr>
+                    <tr>
+                        <th><?= $block->escapeHtml(__('Company Name')) ?></th>
+                        <td><?= __($_quote->getCompanyName()); ?></td>
+                    </tr>
+                    <tr>
+                        <th><?= $block->escapeHtml(__('Email Address')) ?></th>
+                        <td><?= __($_quote->getEmailAddress()); ?></td>
+                    </tr>
+                </tbody>
+            </table>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="admin__page-section order-addresses">
+    <div class="admin__page-section-title">
+        <span class="title"><?= $block->escapeHtml(__('Address Information')) ?></span>
+    </div>
+    <div class="admin__page-section-content">
+        <div class="admin__page-section-item order-billing-address">
+            <div class="admin__page-section-item-title">
+                <span class="title"><?= $block->escapeHtml(__('Billing Address')) ?></span>
+            </div>
+            <address class="admin__page-section-item-content">
+                <?php $billingAddress = $block->getQuoteBillingAddress($_quote->getEntityId()); ?>
+                <?php if ($billingAddress != ''): ?>
+                    <?php foreach ($billingAddress as $billData): ?>
+                        <?= $billData->getFirstname() . ' ' . $billData->getLastname(); ?><br/>
+                        <?= $billData->getStreet(); ?><br/>
+                        <?= $billData->getCity() .', '. $billData->getPostcode(); ?><br/>
+                        <?= $block->escapeHtml(__('T')) ?>: <a href="tel:<?= $billData->getTelephone(); ?>"><?= $billData->getTelephone(); ?></a>
+                    <?php endforeach; ?>
+                <?php endif; ?>
+            </address>
+        </div>
+        <div class="admin__page-section-item order-shipping-address">
+            <div class="admin__page-section-item-title">
+                <span class="title"><?= $block->escapeHtml(__('Shipping Address')) ?></span>
+            </div>
+            <address class="admin__page-section-item-content">
+                <?php $shippingAddress = $block->getQuoteShippingAddress($_quote->getEntityId()); ?>
+                <?php if ($shippingAddress != ''): ?>
+                    <?php foreach ($shippingAddress as $shipData): ?>
+                        <?= $shipData->getFirstname() . ' ' . $shipData->getLastname(); ?><br/>
+                        <?= $shipData->getStreet(); ?><br/>
+                        <?= $shipData->getCity() .', '. $shipData->getPostcode(); ?><br/>
+                        <?= $block->escapeHtml(__('T')) ?>: <a href="tel:<?= $shipData->getTelephone(); ?>"><?= $shipData->getTelephone(); ?></a>
+                    <?php endforeach; ?>
+                <?php endif; ?>
+            </address>
+        </div>
+    </div>
+</section>
+
+<section class="admin__page-section">
+    <div class="admin__page-section-title">
+        <span class="title"><?= __('Quote Items') ?></span>
+    </div>
+    <div class="admin__page-section-content">
+        <table class="data-grid">
+            <thead>
+                <tr>
+                    <th class="data-grid-th no-link col-cache_type"><?php echo __('SKU') ?></th>
+                    <th class="data-grid-th no-link col-cache_type"><?php echo __('Name') ?></th>
+                    <th class="data-grid-th no-link col-cache_type"><?php echo __('Tradetrek SKU') ?></th>
+                    <th class="data-grid-th no-link col-cache_type"><?php echo __('Qty') ?></th>
+                    <th class="data-grid-th no-link col-cache_type"><?php echo __('Unit Price') ?></th>
+                    <th class="data-grid-th no-link col-cache_type"><?php echo __('Net Cost') ?></th>
+                    <th class="data-grid-th no-link col-cache_type"><?php echo __('Line Price') ?></th>
+                </tr>
+            </thead>
+            <tbody>
+                <?php $quoteItems = $block->getQuoteItems($_quote->getEntityId()); ?>
+                <?php if ($quoteItems != ''): ?>
+                    <?php foreach ($quoteItems as $item): ?>
+                        <tr>
+                            <td><?= $item->getSku(); ?></td>
+                            <td><?= $item->getName(); ?></td>
+                            <td><?= $item->getTradetrekSku(); ?></td>
+                            <td><?= $item->getQtyOrdered(); ?></td>
+                            <td><?= $block->formatPrice($item->getUnitPrice()); ?></td>
+                            <td><?= $block->formatPrice($item->getNetCost()); ?></td>
+                            <td><?= $block->formatPrice($item->getLinePrice()); ?></td>
+                        </tr>
+                    <?php endforeach; ?>
+                <?php endif; ?>
+            </tbody>
+        </table>
+    </div>
+</section>
+
+<section class="admin__page-section">
+    <div class="admin__page-section-title">
+        <span class="title"><?= $block->escapeHtml(__('Quote Total')) ?></span>
+    </div>
+    <div class="admin__page-section-content">
+        <div class="admin__page-section-item order-comments-history">
+            <div class="admin__page-section-item-title">
+                <span class="title"><?= $block->escapeHtml(__('Customer\'s Comment')) ?></span>
+            </div>
+            <div id="order_history_block" class="edit-order-comments">
+                <p class="quote-comment"><span><?= __($_quote->getQuoteComment()); ?></span></p>
+            </div>
+        </div>
+    </div>
+</section>
