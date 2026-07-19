@@ -1,6 +1,6 @@
 {
     "name": "razecode/module-simple-quote",
-    "description": "Magento 2 Request for Quote (RFQ) extension. Let customers request quotes and manage them in admin.",
+    "description": "Magento 2 Request for Quote (RFQ) — add to quote, B2B quote requests, admin approve/reject, email notifications",
     "type": "magento2-module",
     "version": "1.0.0",
     "license": [
@@ -16,10 +16,16 @@
     "keywords": [
         "magento2",
         "magento",
+        "adobe-commerce",
         "rfq",
         "request-for-quote",
-        "quote",
-        "b2b"
+        "add-to-quote",
+        "quote-extension",
+        "quote-request",
+        "quote-management",
+        "b2b",
+        "wholesale",
+        "trade-quote"
     ],
     "require": {
         "php": "~8.1.0||~8.2.0||~8.3.0||~8.4.0",
