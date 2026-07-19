@@ -6,20 +6,31 @@ use Razecode\SimpleQuote\Helper\Data as HelperData;
 
 class HideAddToCartButton
 {
-	protected $helperData;
-	
+    /**
+     * @var HelperData
+     */
+    protected $helperData;
+
     public function __construct(
         HelperData $helperData
-    ){
+    ) {
         $this->helperData = $helperData;
     }
 
-	public function afterIsSaleable(Product $product)
-	{
-		$isHidePriceEnabled = $this->helperData->hideAddToCartButton();
-        if($isHidePriceEnabled) {
-			return false;
-		}
-		return true;
-	}
+    /**
+     * When hide-addtocart is enabled, force product as not saleable so the cart button is hidden.
+     * Otherwise preserve the original isSaleable result.
+     *
+     * @param Product $product
+     * @param bool $result
+     * @return bool
+     */
+    public function afterIsSaleable(Product $product, $result)
+    {
+        if ($this->helperData->hideAddToCartButton()) {
+            return false;
+        }
+
+        return $result;
+    }
 }

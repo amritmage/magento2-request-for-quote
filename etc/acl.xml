@@ -4,13 +4,13 @@
     <acl>
         <resources>
             <resource id="Magento_Backend::admin">
-                <resource id="Magento_Backend::content">
+                <resource id="Magento_Sales::sales">
                     <resource id="Razecode_SimpleQuote::quotes"
-                              title="Quote Menu" translate="title" sortOrder="1">
+                              title="Quote Menu" translate="title" sortOrder="20">
                         <resource id="Razecode_SimpleQuote::trade_quotes"
-                                  title="Trade Quotes" translate="title" sortOrder="2"/>
+                                  title="Trade Quotes" translate="title" sortOrder="10"/>
                         <resource id="Razecode_SimpleQuote::trade_quote_requests"
-                                  title="Trade Quote Requests" translate="title" sortOrder="3"/>
+                                  title="Trade Quote Requests" translate="title" sortOrder="20"/>
                     </resource>
                 </resource>
 

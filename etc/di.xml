@@ -10,19 +10,6 @@
         <arguments>
             <argument name="collections" xsi:type="array">
                 <item name="trade_quotes_listing_data_source" xsi:type="string">Razecode\SimpleQuote\Model\ResourceModel\TradeQuote\Grid\Collection</item>
-            </argument>
-        </arguments>
-    </type>
-
-    <virtualType name="Razecode\SimpleQuote\Model\ResourceModel\TradeQuote\Grid\Collection" type="Magento\Framework\View\Element\UiComponent\DataProvider\SearchResult">
-        <arguments>
-            <argument name="mainTable" xsi:type="string">trade_quote</argument>
-            <argument name="resourceModel" xsi:type="string">Razecode\SimpleQuote\Model\ResourceModel\TradeQuote</argument>
-        </arguments>
-    </virtualType>
-    <type name="Magento\Framework\View\Element\UiComponent\DataProvider\CollectionFactory">
-        <arguments>
-            <argument name="collections" xsi:type="array">
                 <item name="trade_quote_requests_listing_data_source" xsi:type="string">Razecode\SimpleQuote\Model\ResourceModel\TradeQuote\Grid\Collection</item>
             </argument>
         </arguments>

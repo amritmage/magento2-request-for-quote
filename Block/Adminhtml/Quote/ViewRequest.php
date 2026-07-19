@@ -77,7 +77,7 @@ class ViewRequest extends \Magento\Backend\Block\Widget\Form\Container
     {
         $this->_objectId = 'id';
         $this->_controller = 'adminhtml_quote';
-        $this->_mode = 'view';
+        $this->_mode = 'viewRequest';
 
         parent::_construct();
 
@@ -87,38 +87,32 @@ class ViewRequest extends \Magento\Backend\Block\Widget\Form\Container
         $this->setId('quote_viewrequest');
         $this->buttonList->update('back', 'onclick', "setLocation('" . $this->getUrl('trade/quote/requests') . "')");
 
-        $quoteStatus = $this->getQuote()->getStatus();
+        $quoteStatus = (int)$this->getQuote()->getStatus();
 
-        if ($quoteStatus == 1) {
-
-            $buttonUrl = $this->_urlBuilder->getUrl(
+        if ($quoteStatus === \Razecode\SimpleQuote\Model\Source\QuoteStatus::STATE_OUTSTANDING) {
+            $approveUrl = $this->_urlBuilder->getUrl(
                 'trade/quote/approveQuote',
                 ['quote_id' => $this->getQuote()->getId()]
             );
-
             $this->addButton(
                 'quote_approve_button',
                 [
                     'label' => __('Approve'),
                     'class' => 'action-default quote-approve',
-                    'onclick' => 'setLocation(\'' . $buttonUrl . '\')',
+                    'onclick' => 'setLocation(\'' . $approveUrl . '\')',
                 ]
             );
-        }
 
-        if ($quoteStatus != 1 && $quoteStatus != 0) {
-
-            $buttonUrl = $this->_urlBuilder->getUrl(
+            $rejectUrl = $this->_urlBuilder->getUrl(
                 'trade/quote/rejectQuote',
                 ['quote_id' => $this->getQuote()->getId()]
             );
-
             $this->addButton(
                 'quote_reject_button',
                 [
                     'label' => __('Reject'),
                     'class' => 'action-default quote-reject',
-                    'onclick' => 'setLocation(\'' . $buttonUrl . '\')',
+                    'onclick' => 'setLocation(\'' . $rejectUrl . '\')',
                 ]
             );
         }
@@ -323,7 +317,6 @@ class ViewRequest extends \Magento\Backend\Block\Widget\Form\Container
     public function getQuoteData($quote_id)
     {
         $objectManager = \Magento\Framework\App\ObjectManager::getInstance();
-        $quote = $objectManager->create('\Razecode\SimpleQuote\Model\TradeQuote')->get($quote_id); 
-        return $quote;
+        return $objectManager->create(\Razecode\SimpleQuote\Model\TradeQuote::class)->load($quote_id);
     }
 }

@@ -73,7 +73,7 @@ class ViewRequest extends \Magento\Customer\Controller\AbstractAccount
                 return;
             }
 
-            if ($quote->getCustomerId() !== $this->getLoggedinCustomerId()) {
+            if ((int)$quote->getCustomerId() !== (int)$this->getLoggedinCustomerId()) {
                 $this->messageManager->addError(__('Please select appropriate quote.'));
                 $this->_redirect('trade/quote/requests/');
                 return false;

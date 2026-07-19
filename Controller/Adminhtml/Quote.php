@@ -26,7 +26,7 @@ abstract class Quote extends \Magento\Backend\App\Action
      *
      * @see _isAllowed()
      */
-    const ADMIN_RESOURCE = 'Razecode_SimpleQuote::trade_quote';
+    const ADMIN_RESOURCE = 'Razecode_SimpleQuote::trade_quotes';
 
     /**
      * Array of actions which can be processed without secret key validation
@@ -137,7 +137,7 @@ abstract class Quote extends \Magento\Backend\App\Action
     protected function _initAction()
     {
         $resultPage = $this->resultPageFactory->create();
-        $resultPage->setActiveMenu('Razecode_SimpleQuote::trade_quote');
+        $resultPage->setActiveMenu('Razecode_SimpleQuote::trade_quotes');
         $resultPage->addBreadcrumb(__('Trade'), __('Trade'));
         $resultPage->addBreadcrumb(__('Quote'), __('Quote'));
         return $resultPage;

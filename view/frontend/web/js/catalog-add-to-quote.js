@@ -6,9 +6,8 @@
 define([
     'jquery',
     'mage/translate',
-    'jquery/ui',
-    'Magento_Ui/js/modal/modal'
-], function ($, $t, modal) {
+    'jquery/ui'
+], function ($, $t) {
     'use strict';
 
     $.widget('mage.catalogAddToQuote', {

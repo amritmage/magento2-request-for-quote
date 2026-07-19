@@ -11,7 +11,7 @@ class TradeQuoteAddress extends \Magento\Framework\Model\ResourceModel\Db\Abstra
     /**
      * @var string
      */
-    protected $_idFieldName = 'entity_id';
+    protected $_idFieldName = 'address_id';
     /**
      * @var \Magento\Framework\Stdlib\DateTime\DateTime
      */

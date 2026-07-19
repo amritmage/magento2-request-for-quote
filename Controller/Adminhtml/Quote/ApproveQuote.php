@@ -2,6 +2,9 @@
 namespace Razecode\SimpleQuote\Controller\Adminhtml\Quote;
 
 use Magento\Framework\Controller\ResultFactory;
+use Magento\Framework\Exception\InputException;
+use Magento\Framework\Exception\LocalizedException;
+use Magento\Framework\Exception\NoSuchEntityException;
 use Razecode\SimpleQuote\Model\TradeQuoteFactory;
 use Psr\Log\LoggerInterface;
 use Magento\Framework\Mail\Template\TransportBuilder;
@@ -16,6 +19,8 @@ use Razecode\SimpleQuote\Model\Source\QuoteStatus;
 
 class ApproveQuote extends \Magento\Backend\App\Action
 {
+    const ADMIN_RESOURCE = 'Razecode_SimpleQuote::trade_quote_requests';
+
     const XML_PATH_EMAIL_SENDER = 'trans_email/ident_general/email';
     const XML_PATH_NAME_SENDER = 'trans_email/ident_general/name';
     const XML_PATH_DELIVERED_TEMPLATE = 'orderstatus/configuration/delivered_email_template';

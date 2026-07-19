@@ -14,8 +14,7 @@ class TradeQuoteItem extends AbstractModel
         'qty_ordered',
         'unit_price',
         'line_price',
-        'customer_reference'/*,
-        'net_cost'*/
+        'customer_reference'
     ];
 
     /**
@@ -40,61 +39,7 @@ class TradeQuoteItem extends AbstractModel
      */
     protected function _construct()
     {
-        $this->_init('Razecode\SimpleQuote\Model\ResourceModel\TradeQuoteItem');
-    }
-
-    /**
-     * Get EntityId.
-     *
-     * @return int
-     */
-    public function getEntityId()
-    {
-        return $this->getData(self::ENTITY_ID);
-    }
-
-    /**
-     * Set EntityId.
-     */
-    public function setEntityId($entityId)
-    {
-        return $this->setData(self::ENTITY_ID, $entityId);
-    }
-
-    /**
-     * Get UpdateTime.
-     *
-     * @return varchar
-     */
-    public function getUpdateTime()
-    {
-        return $this->getData(self::UPDATE_TIME);
-    }
-
-    /**
-     * Set UpdateTime.
-     */
-    public function setUpdateTime($updateTime)
-    {
-        return $this->setData(self::UPDATE_TIME, $updateTime);
-    }
-
-    /**
-     * Get CreatedAt.
-     *
-     * @return varchar
-     */
-    public function getCreatedAt()
-    {
-        return $this->getData(self::CREATED_AT);
-    }
-
-    /**
-     * Set CreatedAt.
-     */
-    public function setCreatedAt($createdAt)
-    {
-        return $this->setData(self::CREATED_AT, $createdAt);
+        $this->_init(\Razecode\SimpleQuote\Model\ResourceModel\TradeQuoteItem::class);
     }
 
     /**

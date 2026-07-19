@@ -121,11 +121,13 @@ class AddToQuote extends \Magento\Framework\App\Action\Action
                     $quoteModel->setEntityId($quoteId);
                     $quoteModel->setUpdatedAt($this->timezone->date());
                 } else {
+                    $customer = $this->getCustomer();
+                    $customerAddress = $this->getCustomerAddress();
                     $quoteModel->setCustomerId($this->getLoggedinCustomerId());
                     $quoteModel->setStoreId($this->getCurrentStoreId());
                     $quoteModel->setEmailAddress($this->getCustomerData()->getEmail());
-                    $quoteModel->setCustomerNumber($this->getCustomer()->getAccountNumber());
-                    $quoteModel->setCompanyName($this->getCustomerAddress()->getCompany());
+                    $quoteModel->setCustomerNumber($customer ? $customer->getData('account_number') : null);
+                    $quoteModel->setCompanyName($customerAddress ? $customerAddress->getCompany() : null);
                     $quoteModel->setCreatedAt($this->timezone->date());
                 }
                 $quoteModel->save();
@@ -133,92 +135,80 @@ class AddToQuote extends \Magento\Framework\App\Action\Action
                 /****  GET LAST INSERTED QUOTE ID ****/
                 $quoteId = $quoteModel->getId();
                 $this->getCustomerSession()->setQuoteId($quoteId);
+                $itemId = null;
+                $product = null;
 
                 /****  SAVE QUOTE ITEM DATA ****/
-                if (isset($quoteId)) {
-
+                if ($quoteId) {
                     $quoteItemModel = $this->tradeQuoteItemFactory->create();
-
                     $product = $this->getProductById($params['product']);
-
                     $unitPrice = 0;
                     $sku = $product->getSku();
 
-                    if ($product->getTypeId() == \Magento\ConfigurableProduct\Model\Product\Type\Configurable::TYPE_CODE) {
-                        $attributes = $params['super_attribute'];
-                        $simpleProduct = $this->configurableproduct->getProductByAttributes($attributes, $product);
-                        $unitPrice = $simpleProduct->getPrice();
-                        $sku = $simpleProduct->getSku();
+                    if ($product->getTypeId() == \Magento\ConfigurableProduct\Model\Product\Type\Configurable::TYPE_CODE
+                        && !empty($params['super_attribute'])
+                    ) {
+                        $simpleProduct = $this->configurableproduct->getProductByAttributes(
+                            $params['super_attribute'],
+                            $product
+                        );
+                        if ($simpleProduct) {
+                            $unitPrice = $simpleProduct->getPrice();
+                            $sku = $simpleProduct->getSku();
+                        }
                     }
 
                     $productSkusFromQuote = $this->getProductSkuFromQuote($quoteId);
 
-                    /**** Update Qty if product exists in Quote ****/
-                    if ($params['product'] != '' && in_array($params['product'], $productSkusFromQuote)) {
-                        $getQtyOrdered = $this->getProductQtyIncrease($quoteId, $params['product'], $params['qty']);
-                        $getItemId = $this->getItemId($quoteId, $params['product']);
+                    /**** Update Qty if product (by SKU) already exists in Quote ****/
+                    if ($sku !== '' && in_array($sku, $productSkusFromQuote, true)) {
+                        $getQtyOrdered = $this->getProductQtyIncrease($quoteId, $sku, $params['qty']);
+                        $getItemId = $this->getItemId($quoteId, $sku);
                         $quoteItemModel->setSku($sku);
                         $quoteItemModel->setQtyOrdered($getQtyOrdered);
                         $quoteItemModel->setUnitPrice($unitPrice);
                         $quoteItemModel->setItemId($getItemId);
                         $quoteItemModel->save();
-
-                        $itemId = $quoteItemModel->getItemId();
-
-                    } elseif ($params['product'] == '') {
-                        $name = (string) $params['name'];
-                        $name = $this->escaper->escapeHtml($name);
-
-                        $quoteItemModel->setQuoteId($quoteId);
-                        $quoteItemModel->setSku($sku);
-                        $quoteItemModel->setName($name);
-                        $quoteItemModel->setQtyOrdered($params['qty']);
-                        $quoteItemModel->setUnitPrice($unitPrice);
-                        $quoteItemModel->save();
-
                         $itemId = $quoteItemModel->getItemId();
                     } else {
                         $quoteItemModel->setQuoteId($quoteId);
-                        
                         $quoteItemModel->setProductId($params['product']);
                         $quoteItemModel->setSku($sku);
                         $quoteItemModel->setName($product->getName());
                         $quoteItemModel->setQtyOrdered($params['qty']);
                         $quoteItemModel->setUnitPrice($unitPrice);
                         $quoteItemModel->save();
-
                         $itemId = $quoteItemModel->getItemId();
                     }
                 }
 
-                if ($itemId != '') {
-                    
+                if ($itemId) {
                     if ($this->getRequest()->isAjax()) {
                         $response->setContents(
                             $this->jsonHelper->jsonEncode(
                                 [
                                     'message' => __('Quote item has been added successfully.'),
-                                    'productName' => $product->getName(),
+                                    'productName' => $product ? $product->getName() : '',
                                     'quoteUrl' => $this->getCartUrl()
                                 ]
                             )
                         );
                         return $response;
-                        
-                    } elseif (!$this->getRequest()->isAjax()) {
-                        $this->messageManager->addSuccess(__('Quote item has been added successfully.'));
                     }
 
-                } else {
-                    $this->messageManager->addError(__('There has been an error while saving the quote item.'));
-                    return $this->goBack($this->getCartUrl());
+                    $this->messageManager->addSuccessMessage(__('Quote item has been added successfully.'));
+                    return $this->resultRedirectFactory->create()->setPath('trade/quote');
                 }
 
+                $this->messageManager->addErrorMessage(__('There has been an error while saving the quote item.'));
+                return $this->resultRedirectFactory->create()->setPath('trade/quote');
             }
         } catch (\Exception $e) {
-            $this->messageManager->addError(__($e->getMessage()));
-            return $this->goBack($this->getCartUrl());
+            $this->messageManager->addErrorMessage(__($e->getMessage()));
+            return $this->resultRedirectFactory->create()->setPath('trade/quote');
         }
+
+        return $this->resultRedirectFactory->create()->setPath('trade/quote');
     }
 
     /**
@@ -312,37 +302,36 @@ class AddToQuote extends \Magento\Framework\App\Action\Action
         return $data;
     }
 
-    public function getProductQtyIncrease($quoteId, $productId, $qtyOrdered)
+    public function getProductQtyIncrease($quoteId, $sku, $qtyOrdered)
     {
         $collection = $this->tradeQuoteItemCollection->create();
         $collection->addFieldToFilter('main_table.quote_id', ['eq' => $quoteId]);
-        $collection->addFieldToFilter('main_table.product_id', ['eq' => $productId]);
+        $collection->addFieldToFilter('main_table.sku', ['eq' => $sku]);
         $collection->addFieldToSelect('qty_ordered');
 
         if ($collection->getSize() > 0) {
             foreach ($collection as $value) {
-                $qtyGotDb = $value->getData()['qty_ordered'];
-                return $qtyGotDb + $qtyOrdered;
+                return (float)$value->getQtyOrdered() + (float)$qtyOrdered;
             }
-        } else {
-            return false;
         }
+
+        return false;
     }
 
-    public function getItemId($quoteId, $productId)
+    public function getItemId($quoteId, $sku)
     {
         $collection = $this->tradeQuoteItemCollection->create();
         $collection->addFieldToFilter('main_table.quote_id', ['eq' => $quoteId]);
-        $collection->addFieldToFilter('main_table.product_id', ['eq' => $productId]);
+        $collection->addFieldToFilter('main_table.sku', ['eq' => $sku]);
         $collection->addFieldToSelect('item_id');
 
         if ($collection->getSize() > 0) {
             foreach ($collection as $value) {
-                return $value->getData()['item_id'];
+                return $value->getItemId();
             }
-        } else {
-            return false;
         }
+
+        return false;
     }
 
     public function getCurrentStoreId()
@@ -379,6 +368,9 @@ class AddToQuote extends \Magento\Framework\App\Action\Action
         if ($this->customerSession->isLoggedIn()) {
             $customer = $this->customerFactory->create()->load($this->getLoggedinCustomerId());
             $shippingAddressId = $customer->getDefaultShipping();
+            if (!$shippingAddressId) {
+                return false;
+            }
             return $this->addressFactory->create()->load($shippingAddressId);
         }
         return false;

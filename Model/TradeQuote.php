@@ -140,7 +140,7 @@ class TradeQuote extends AbstractModel
      */
     public function reset()
     {
-        $this->getIsItemsLoaded(false);
+        $this->setIsItemsLoaded(false);
         $this->items = [];
 
         return $this;

@@ -174,8 +174,9 @@ class LinkQuotes extends \Magento\Customer\Controller\Adminhtml\Index
      */
     public function getAccountNumberUsingId($customerId)
     {
-        $customer =  $this->_customerRepository->getById($customerId);
-        return $customer->getCustomAttribute('account_number')->getValue();
+        $customer = $this->_customerRepository->getById($customerId);
+        $accountNumber = $customer->getCustomAttribute('account_number');
+        return $accountNumber ? $accountNumber->getValue() : null;
     }
 
     public function getQuotesUsingAccountNumber($accountNumber)

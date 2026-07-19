@@ -17,6 +17,7 @@ class Email extends \Magento\Framework\View\Element\Template
     protected $productRepository;
     protected $storeManagerInterface;
     protected $assetRepos;
+    protected $helperImageFactory;
 
     public function __construct(
         \Magento\Framework\View\Element\Template\Context $context,
@@ -30,6 +31,7 @@ class Email extends \Magento\Framework\View\Element\Template
         \Magento\Catalog\Api\ProductRepositoryInterface $productRepository,
         \Magento\Store\Model\StoreManagerInterface $storeManagerInterface,
         \Magento\Framework\View\Asset\Repository $assetRepos,
+        \Magento\Catalog\Helper\ImageFactory $helperImageFactory,
         \Magento\Directory\Model\CountryFactory $countryFactory,
         \Magento\Framework\App\Config\ScopeConfigInterface $scopeConfig,
         array $data = []
@@ -45,6 +47,7 @@ class Email extends \Magento\Framework\View\Element\Template
         $this->productRepository = $productRepository;
         $this->storeManagerInterface = $storeManagerInterface;
         $this->assetRepos = $assetRepos;
+        $this->helperImageFactory = $helperImageFactory;
         $this->countryFactory = $countryFactory;
         $this->scopeConfig = $scopeConfig;
     }
@@ -107,7 +110,8 @@ class Email extends \Magento\Framework\View\Element\Template
 
     public function getAccountNumber()
     {
-        return $this->getCustomer()->getAccountNumber();
+        $customer = $this->getCustomer();
+        return $customer ? $customer->getData('account_number') : null;
     }
 
     public function getCustomer()
@@ -125,24 +129,27 @@ class Email extends \Magento\Framework\View\Element\Template
 
     public function getProductData($sku)
     {
-        $data['url'] = '';
-        $data['image'] = '';
+        $data = [
+            'url' => '',
+            'image' => '',
+        ];
 
-        if ($product = $this->productRepository->get($sku)) {
-        
-            $data['url'] = $product->getProductUrl();
+        try {
+            $product = $this->productRepository->get($sku);
+        } catch (\Magento\Framework\Exception\NoSuchEntityException $e) {
+            return $data;
+        }
 
-            $image_type = 'cart_page_product_thumbnail';
+        $data['url'] = $product->getProductUrl();
+        $mediaUrl = $this->storeManagerInterface->getStore()->getBaseUrl(
+            \Magento\Framework\UrlInterface::URL_TYPE_MEDIA
+        );
 
-            $mediaUrl = $this->storeManagerInterface->getStore()->getBaseUrl(\Magento\Framework\UrlInterface::URL_TYPE_MEDIA);
-
-            if ($product->getData('small_image')) {
-                $data['image'] = $mediaUrl . 'catalog/product' . $product->getData('small_image');
-            } else {
-                $imagePlaceholder = $this->helperImageFactory->create();
-                $data['image'] = $this->assetRepos->getUrl($imagePlaceholder->getPlaceholder('small_image'));
-            }
-
+        if ($product->getData('small_image')) {
+            $data['image'] = $mediaUrl . 'catalog/product' . $product->getData('small_image');
+        } else {
+            $imagePlaceholder = $this->helperImageFactory->create();
+            $data['image'] = $this->assetRepos->getUrl($imagePlaceholder->getPlaceholder('small_image'));
         }
 
         return $data;

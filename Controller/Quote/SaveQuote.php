@@ -36,6 +36,7 @@ class SaveQuote extends \Magento\Framework\App\Action\Action
     protected $coreRegistry;
     protected $customerSession;
     protected $customerFactory;
+    protected $addressFactory;
     protected $timezone;
 
     /**
@@ -61,6 +62,7 @@ class SaveQuote extends \Magento\Framework\App\Action\Action
         \Magento\Framework\Registry $coreRegistry,
         \Magento\Customer\Model\SessionFactory $customerSession,
         \Magento\Customer\Model\CustomerFactory $customerFactory,
+        \Magento\Customer\Model\AddressFactory $addressFactory,
         \Magento\Customer\Api\CustomerRepositoryInterface $customerRepository,
         \Magento\Customer\Api\AddressRepositoryInterface $addressRepository,
         \Magento\Customer\Model\Address\Config $addressConfig,
@@ -85,6 +87,7 @@ class SaveQuote extends \Magento\Framework\App\Action\Action
         $this->coreRegistry = $coreRegistry;
         $this->customerSession = $customerSession->create();
         $this->customerFactory = $customerFactory;
+        $this->addressFactory = $addressFactory;
         $this->customerRepository = $customerRepository;
         $this->addressRepository = $addressRepository;
         $this->addressConfig = $addressConfig;
@@ -512,6 +515,9 @@ class SaveQuote extends \Magento\Framework\App\Action\Action
         if ($this->customerSession->isLoggedIn()) {
             $customer = $this->customerFactory->create()->load($this->getLoggedinCustomerId());
             $shippingAddressId = $customer->getDefaultShipping();
+            if (!$shippingAddressId) {
+                return false;
+            }
             return $this->addressFactory->create()->load($shippingAddressId);
         }
         return false;

@@ -35,6 +35,6 @@ class ViewRequest extends \Razecode\SimpleQuote\Controller\Adminhtml\Quote
 
     protected function _isAllowed()
     {
-        return $this->_authorization->isAllowed('Razecode_SimpleQuote::trade_quotes');
+        return $this->_authorization->isAllowed('Razecode_SimpleQuote::trade_quote_requests');
     }
 }
