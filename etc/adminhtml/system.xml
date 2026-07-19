@@ -15,9 +15,10 @@
                     <label>Enable Add To Quote Button</label>
                     <source_model>Magento\Config\Model\Config\Source\Yesno</source_model>
                 </field>
-                <field id="hide_addtocart" translate="label" type="select" sortOrder="2" showInDefault="1" showInWebsite="1" showInStore="1">
+                <field id="hide_addtocart" translate="label comment" type="select" sortOrder="2" showInDefault="1" showInWebsite="1" showInStore="1">
                     <label>Hide Add To Cart Button</label>
                     <source_model>Magento\Config\Model\Config\Source\Yesno</source_model>
+                    <comment>Hides the Add to Cart button on the product page template only. Does not change product saleable status.</comment>
                 </field>
                 <field id="send_email_to" translate="label" type="text" sortOrder="3" showInDefault="1" showInWebsite="1" showInStore="1">
                     <label>Send Email To</label>

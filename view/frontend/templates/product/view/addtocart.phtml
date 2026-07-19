@@ -1,17 +1,21 @@
 <?php
 /**
- * Copyright © Magento, Inc. All rights reserved.
- * See COPYING.txt for license details.
+ * Copyright © Razecode. All rights reserved.
  */
 
 /** @var $block \Magento\Catalog\Block\Product\View */
+/** @var \Razecode\SimpleQuote\Helper\Data $quoteHelper */
+$quoteHelper = $this->helper(\Razecode\SimpleQuote\Helper\Data::class);
+$_product = $block->getProduct();
+$buttonTitle = __('Add to Cart');
+$isQuoteEnabled = (int)$quoteHelper->isQuoteEnabled() === 1;
+$hideAddToCart = (bool)$quoteHelper->hideAddToCartButton();
+$showCartButton = !$hideAddToCart;
 ?>
-<?php $_product = $block->getProduct(); ?>
-<?php $buttonTitle = __('Add to Cart'); ?>
-<?php if ($_product->isSaleable()) :?>
+<?php if ($_product->isSaleable()) : ?>
 <div class="box-tocart">
     <div class="fieldset">
-        <?php if ($block->shouldRenderQuantity()) :?>
+        <?php if ($block->shouldRenderQuantity()) : ?>
         <div class="field qty">
             <label class="label" for="qty"><span><?= $block->escapeHtml(__('Qty')) ?></span></label>
             <div class="control">
@@ -19,32 +23,37 @@
                        name="qty"
                        id="qty"
                        min="0"
-                       value="<?= $block->getProductDefaultQty() * 1 ?>"
+                       value="<?= $block->escapeHtmlAttr($block->getProductDefaultQty() * 1) ?>"
                        title="<?= $block->escapeHtmlAttr(__('Qty')) ?>"
                        class="input-text qty"
-                       data-validate="<?= $block->escapeHtml(json_encode($block->getQuantityValidators())) ?>"
+                       data-validate="<?= $block->escapeHtmlAttr(json_encode($block->getQuantityValidators())) ?>"
                        />
             </div>
         </div>
         <?php endif; ?>
         <div class="actions">
+            <?php if ($showCartButton) : ?>
             <button type="submit"
                     title="<?= $block->escapeHtmlAttr($buttonTitle) ?>"
                     class="action primary tocart"
-                    id="product-addtocart-button" disabled>
+                    id="product-addtocart-button">
                 <span><?= $block->escapeHtml($buttonTitle) ?></span>
             </button>
+            <?php endif; ?>
+            <?php if ($isQuoteEnabled) : ?>
             <button type="submit"
-                    title="<?= __('Add to Quote') ?>"
-                    class="action toquote"
+                    title="<?= $block->escapeHtmlAttr(__('Add to Quote')) ?>"
+                    class="action toquote<?= $showCartButton ? '' : ' primary' ?>"
                     id="product-addtoquote-button">
-                <span><?= __('Add to Quote') ?></span>
+                <span><?= $block->escapeHtml(__('Add to Quote')) ?></span>
             </button>
+            <?php endif; ?>
             <?= $block->getChildHtml('', true) ?>
         </div>
     </div>
 </div>
 <?php endif; ?>
+<?php if ($isQuoteEnabled) : ?>
 <script type="text/x-magento-init">
     {
         "#product_addtocart_form": {
@@ -52,46 +61,37 @@
         }
     }
 </script>
-<style type="text/css">
-    .box-tocart .action.toquote {
-        line-height: 2.2rem;
-        padding: 14px 17px;
-        font-size: 1.8rem;
-    }
-</style>
 <script type="text/javascript">
-    
-        require([
-            'jquery',
-            'mage/translate',
-            'Magento_Ui/js/modal/alert'
-        ], function ($, $t, alert) {
-            var cartForm = $('#product_addtocart_form'),
-                action = cartForm.attr('action'),
-                quoteAction = action.replace('checkout/cart/add', 'trade/quote/addtoquote'),
-                addToCartBtn = $('#product-addtocart-button'),
-                quoteCartBtn = $('#product-addtoquote-button');
-                quoteCartBtn.on('click', function (e) {
-                    <?php $helper = $this->helper('Razecode\SimpleQuote\Helper\Data'); ?>
-                    <?php if ($helper->isCustomerLoggedIn()){ ?>
-                        cartForm.attr('addtoquote', true);
-                        cartForm.attr('action', quoteAction);
-                    <?php } else { ?>
-                        e.preventDefault();
-                        alert({
-                            title: '',
-                            content: $t('Please log-in to create a quote request.')
-                        });
-                    <?php } ?>
-                });
+require([
+    'jquery',
+    'mage/translate',
+    'Magento_Ui/js/modal/alert'
+], function ($, $t, alert) {
+    'use strict';
 
-            addToCartBtn.on('click', function () {
-                cartForm.removeAttr('addtoquote');
-                cartForm.attr('action', action);
+    var cartForm = $('#product_addtocart_form'),
+        action = cartForm.attr('action'),
+        quoteAction = action.replace('checkout/cart/add', 'trade/quote/addtoquote'),
+        addToCartBtn = $('#product-addtocart-button'),
+        quoteCartBtn = $('#product-addtoquote-button');
+
+    quoteCartBtn.on('click', function (e) {
+        <?php if ($quoteHelper->isCustomerLoggedIn()) : ?>
+            cartForm.attr('addtoquote', true);
+            cartForm.attr('action', quoteAction);
+        <?php else : ?>
+            e.preventDefault();
+            alert({
+                title: '',
+                content: $t('Please log in to create a quote request.')
             });
-        });
-    
+        <?php endif; ?>
+    });
 
-        
-    
+    addToCartBtn.on('click', function () {
+        cartForm.removeAttr('addtoquote');
+        cartForm.attr('action', action);
+    });
+});
 </script>
+<?php endif; ?>

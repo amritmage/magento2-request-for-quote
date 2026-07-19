@@ -68,21 +68,21 @@ class View extends \Magento\Customer\Controller\AbstractAccount
             $quote = $this->tradeQuoteFactory->create()->load($quoteId);
             
             if (!$quote->getId()) {
-                $this->messageManager->addError(__('This quote no longer exists.'));
+                $this->messageManager->addErrorMessage(__('This quote no longer exists.'));
                 $this->_redirect('trade/quote/history/');
                 return;
             }
 
             if ((int)$quote->getCustomerId() !== (int)$this->getLoggedinCustomerId()) {
-                $this->messageManager->addError(__('Please select appropriate quote.'));
+                $this->messageManager->addErrorMessage(__('Please select appropriate quote.'));
                 $this->_redirect('trade/quote/history/');
                 return false;
             }
         } catch (NoSuchEntityException $e) {
-            $this->messageManager->addError(__('This quote no longer exists.'));
+            $this->messageManager->addErrorMessage(__('This quote no longer exists.'));
             return false;
         } catch (InputException $e) {
-            $this->messageManager->addError(__('This quote no longer exists.'));
+            $this->messageManager->addErrorMessage(__('This quote no longer exists.'));
             return false;
         }
 

@@ -6,7 +6,6 @@ use Magento\Store\Model\ScopeInterface;
 class MyQuotesLink extends \Magento\Framework\View\Element\Template
 {
     const XML_PATH_TRADEQUOTE_ACTIVE = 'trade_quote/quote/enable';
-    const XML_PATH_TRADEACCOUNT_ACTIVE = 'trade_account/create/enable';
 
     protected $tradeQuoteItemCollectionFactory;
     protected $customerSession;
@@ -38,11 +37,11 @@ class MyQuotesLink extends \Magento\Framework\View\Element\Template
     public function getQuoteItemsCount()
     {
         if ($this->customerSession->isLoggedIn()) {
-            $customerId = $this->getLoggedinCustomerId();
+            $customerId = (int)$this->getLoggedinCustomerId();
             $collection = $this->tradeQuoteItemCollectionFactory->create();
             $collection->getSelect()->join(
                 ['quote' => 'trade_quote'],
-                "main_table.quote_id = quote.entity_id AND quote.customer_id = $customerId AND quote.status = 0"
+                'main_table.quote_id = quote.entity_id AND quote.customer_id = ' . $customerId . ' AND quote.status = 0'
             );
             $collection->getSelect()->columns(['SUM(main_table.qty_ordered) AS qty']);
             if ($collection->getSize() > 0) {
@@ -85,14 +84,6 @@ class MyQuotesLink extends \Magento\Framework\View\Element\Template
     {
         return $this->scopeConfig->getValue(
             self::XML_PATH_TRADEQUOTE_ACTIVE,
-            ScopeInterface::SCOPE_STORE
-        );
-    }
-
-    public function isTradeEnabled()
-    {
-        return $this->scopeConfig->getValue(
-            self::XML_PATH_TRADEACCOUNT_ACTIVE,
             ScopeInterface::SCOPE_STORE
         );
     }

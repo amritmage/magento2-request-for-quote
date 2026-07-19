@@ -1,7 +1,7 @@
 <?php
 namespace Razecode\SimpleQuote\Controller\Quote;
 
-class Items extends \Magento\Framework\App\Action\Action
+class Items extends \Magento\Customer\Controller\AbstractAccount
 {
     protected $pageFactory;
 

@@ -1,0 +1,104 @@
+<?xml version="1.0"?>
+<schema xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="urn:magento:framework:Setup/Declaration/Schema/etc/schema.xsd">
+    <table name="trade_quote" resource="default" engine="innodb" comment="Trade Quote Table">
+        <column xsi:type="int" name="entity_id" unsigned="true" nullable="false" identity="true"
+                comment="Quote Id"/>
+        <column xsi:type="int" name="customer_id" unsigned="true" nullable="false" comment="Customer Id"/>
+        <column xsi:type="int" name="store_id" unsigned="true" nullable="false" comment="Store Id"/>
+        <column xsi:type="varchar" name="company_name" nullable="true" length="255" comment="Company Name"/>
+        <column xsi:type="varchar" name="email_address" nullable="true" length="255" comment="Email Address"/>
+        <column xsi:type="smallint" name="is_quoted" unsigned="true" nullable="false" default="0"
+                comment="Is Quoted"/>
+        <column xsi:type="smallint" name="status" unsigned="true" nullable="false" default="0" comment="Status"/>
+        <column xsi:type="int" name="total_qty" unsigned="true" nullable="false" default="0" comment="Total Qty"/>
+        <column xsi:type="smallint" name="email_status" nullable="false" default="0" comment="Email Status"/>
+        <column xsi:type="varchar" name="quote_name" nullable="true" length="255" comment="Quote Name"/>
+        <column xsi:type="varchar" name="quote_comment" nullable="true" length="255" comment="Quote Comment"/>
+        <column xsi:type="varchar" name="customer_reference" nullable="true" length="255"
+                comment="Customer Reference"/>
+        <column xsi:type="varchar" name="quote_type" nullable="true" length="32" comment="Quote Type"/>
+        <column xsi:type="datetime" name="created_at" nullable="true" comment="Created At"/>
+        <column xsi:type="datetime" name="updated_at" nullable="true" comment="Updated At"/>
+        <column xsi:type="datetime" name="converted_at" nullable="true" comment="Converted At"/>
+        <column xsi:type="varchar" name="ref_no" nullable="true" length="255" comment="Quote Reference"/>
+        <column xsi:type="decimal" name="subtotal" scale="4" precision="12" unsigned="false" nullable="false"
+                default="0" comment="Subtotal"/>
+        <constraint xsi:type="primary" referenceId="PRIMARY">
+            <column name="entity_id"/>
+        </constraint>
+        <index referenceId="TRADE_QUOTE_CUSTOMER_ID" indexType="btree">
+            <column name="customer_id"/>
+        </index>
+        <index referenceId="TRADE_QUOTE_STORE_ID" indexType="btree">
+            <column name="store_id"/>
+        </index>
+        <index referenceId="TRADE_QUOTE_REF_NO" indexType="btree">
+            <column name="ref_no"/>
+        </index>
+        <index referenceId="TRADE_QUOTE_QUOTE_TYPE_STATUS" indexType="btree">
+            <column name="quote_type"/>
+            <column name="status"/>
+        </index>
+    </table>
+
+    <table name="trade_quote_address" resource="default" engine="innodb" comment="Trade Quote Address Table">
+        <column xsi:type="int" name="address_id" unsigned="true" nullable="false" identity="true"
+                comment="Address Id"/>
+        <column xsi:type="int" name="quote_id" unsigned="true" nullable="false" comment="Quote Id"/>
+        <column xsi:type="varchar" name="email" nullable="true" length="255" comment="Email Address"/>
+        <column xsi:type="varchar" name="firstname" nullable="true" length="255" comment="Firstname"/>
+        <column xsi:type="varchar" name="lastname" nullable="true" length="255" comment="Lastname"/>
+        <column xsi:type="varchar" name="street" nullable="true" length="255" comment="Street"/>
+        <column xsi:type="varchar" name="street1" nullable="true" length="255" comment="Street 1"/>
+        <column xsi:type="varchar" name="city" nullable="true" length="255" comment="City"/>
+        <column xsi:type="varchar" name="region" nullable="true" length="255" comment="Region"/>
+        <column xsi:type="int" name="region_id" unsigned="true" nullable="true" comment="Region Id"/>
+        <column xsi:type="varchar" name="postcode" nullable="true" length="20" comment="Postcode"/>
+        <column xsi:type="varchar" name="telephone" nullable="true" length="255" comment="Telephone"/>
+        <column xsi:type="varchar" name="country_id" nullable="true" length="30" comment="Country Id"/>
+        <column xsi:type="varchar" name="company" nullable="true" length="255" comment="Company"/>
+        <column xsi:type="varchar" name="address_type" nullable="false" length="32" default="shipping"
+                comment="Address Type"/>
+        <column xsi:type="datetime" name="created_at" nullable="true" comment="Created At"/>
+        <column xsi:type="datetime" name="updated_at" nullable="true" comment="Updated At"/>
+        <constraint xsi:type="primary" referenceId="PRIMARY">
+            <column name="address_id"/>
+        </constraint>
+        <constraint xsi:type="foreign" referenceId="TRADE_QUOTE_ADDRESS_QUOTE_ID_TRADE_QUOTE_ENTITY_ID"
+                    table="trade_quote_address" column="quote_id" referenceTable="trade_quote"
+                    referenceColumn="entity_id" onDelete="CASCADE"/>
+        <index referenceId="TRADE_QUOTE_ADDRESS_QUOTE_ID" indexType="btree">
+            <column name="quote_id"/>
+        </index>
+    </table>
+
+    <table name="trade_quote_item" resource="default" engine="innodb" comment="Trade Quote Item Table">
+        <column xsi:type="int" name="item_id" unsigned="true" nullable="false" identity="true" comment="Item Id"/>
+        <column xsi:type="int" name="quote_id" unsigned="true" nullable="false" comment="Quote Id"/>
+        <column xsi:type="varchar" name="sku" nullable="true" length="255" comment="SKU"/>
+        <column xsi:type="int" name="product_id" unsigned="true" nullable="true" comment="Product Id"/>
+        <column xsi:type="varchar" name="name" nullable="true" length="255" comment="Product Name"/>
+        <column xsi:type="int" name="qty_ordered" unsigned="true" nullable="false" default="0" comment="Qty Ordered"/>
+        <column xsi:type="decimal" name="unit_price" scale="4" precision="12" unsigned="true" nullable="false"
+                default="0" comment="Unit Price"/>
+        <column xsi:type="decimal" name="line_price" scale="4" precision="12" unsigned="true" nullable="false"
+                default="0" comment="Line Price"/>
+        <column xsi:type="decimal" name="net_cost" scale="4" precision="12" unsigned="true" nullable="false"
+                default="0" comment="Net Cost"/>
+        <column xsi:type="varchar" name="customer_reference" nullable="true" length="255"
+                comment="Customer Reference"/>
+        <constraint xsi:type="primary" referenceId="PRIMARY">
+            <column name="item_id"/>
+        </constraint>
+        <constraint xsi:type="foreign" referenceId="TRADE_QUOTE_ITEM_QUOTE_ID_TRADE_QUOTE_ENTITY_ID"
+                    table="trade_quote_item" column="quote_id" referenceTable="trade_quote"
+                    referenceColumn="entity_id" onDelete="CASCADE"/>
+        <index referenceId="TRADE_QUOTE_ITEM_QUOTE_ID" indexType="btree">
+            <column name="quote_id"/>
+        </index>
+        <index referenceId="TRADE_QUOTE_ITEM_PRODUCT_ID" indexType="btree">
+            <column name="product_id"/>
+        </index>
+    </table>
+</schema>

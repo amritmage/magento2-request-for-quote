@@ -5,7 +5,7 @@
             <div class="fly-title <?php if (count($items) < 1) {
                 echo 'active';
                                   } ?>">
-                <?= $block->escapeHtml(__('Add items to quote on the fly!')) ?>
+                <?= $escaper->escapeHtml(__('Add items to quote on the fly!')) ?>
                 <span></span>
             </div>
             <div class="add-items-on-fly-div" style="<?php if (count($items) > 0) {
@@ -16,7 +16,7 @@
                         <div class="form-row">
                             <div class="form-group col-md-6 required">
                                 <label class="label">
-                                    <?= $block->escapeHtml(__('Description')) ?>
+                                    <?= $escaper->escapeHtml(__('Description')) ?>
                                     <span class="required">*</span>
                                 </label>
                                 <div class="control">
@@ -24,33 +24,33 @@
                                     <span class="icon ic ic-search ib ib-square ib-hover" id="g-search-button"></span>
                                 
                                     <div class="mage-error" generated="true" id="description_fly-error"
-                                         style="display: none;"><?= $block->escapeHtml(__('This is a required field.')) ?>
+                                         style="display: none;"><?= $escaper->escapeHtml(__('This is a required field.')) ?>
                                     </div>
                                     <div class="quote-search-results">
                                         <span id="searchLoader"
-                                          style="display: none;"><?= $block->escapeHtml(__('Please Wait...')) ?></span>
+                                          style="display: none;"><?= $escaper->escapeHtml(__('Please Wait...')) ?></span>
                                         <ul class="quote-search-result-lists"></ul>
                                     </div>
                                 </div>
                             </div>
                             <div class="form-group col-md-3">
-                                <label class="label"><?= $block->escapeHtml(__('Qty')) ?></label>
+                                <label class="label"><?= $escaper->escapeHtml(__('Qty')) ?></label>
                                 <div class="control">
                                     <input type="number" name="qty_ordered" size="4" class="qty_fly" value="1">
                                 </div>
                             </div>
                             <div class="form-group col-md-3 action_wrapp">
-                                <label class="label"><?= $block->escapeHtml(__('Action')) ?></label>
+                                <label class="label"><?= $escaper->escapeHtml(__('Action')) ?></label>
                                 <div class="control">
                                     <input type="hidden" name="product_id" class="item_id_fly" value="">
                                     <input type="hidden" name="sku" class="sku_fly" value="">
                                     <a href="javascript:void(0)"
-                                       class="action-add-fly"><?= $block->escapeHtml(__('Add Item')) ?></a>
+                                       class="action-add-fly"><?= $escaper->escapeHtml(__('Add Item')) ?></a>
                                 </div>
                             </div>
                         </div>
                         <div class="form-help">
-                            <p class="help-text"><?= $block->escapeHtml(__('* Please enter product SKU and hit ENTER to search for product. Or just enter your product\'s description and add item.')) ?></p>
+                            <p class="help-text"><?= $escaper->escapeHtml(__('* Please enter product SKU and hit ENTER to search for product. Or just enter your product\'s description and add item.')) ?></p>
                         </div>
                     </div>
                 </form>
@@ -58,24 +58,25 @@
         </div>
     <?php endif; ?>
 
-    <div class="cart-container quote-items-container" id="trade_account_quote">
+    <div class="cart-container quote-items-container" id="simple_quote_cart">
 
         <form class="form-cart"
-              action="<?= $block->getFormAction(); ?>"
-              id="trade_account"
+              action="<?= $escaper->escapeUrl($block->getFormAction()) ?>"
+              id="simple_quote_form"
               method="post">
 
-            <input type="hidden" name="form_key" value="<?= $block->getFormKey() ?>"/>
+            <input type="hidden" name="form_key" value="<?= $escaper->escapeHtmlAttr($block->getFormKey()) ?>"/>
+            <input type="hidden" name="quote_id" value="<?= $escaper->escapeHtmlAttr($block->getQuoteIdFromCustomer()) ?>"/>
 
             <div class="cart table-wrapper">
                 <table id="shopping-quote-table" class="cart items data table">
                     <caption role="heading" aria-level="2" class="table-caption">
-                        <?= $block->escapeHtml(__('Quote Items')) ?>
+                        <?= $escaper->escapeHtml(__('Quote Items')) ?>
                     </caption>
                     <thead>
                     <tr>
                         <th class="col item" colspan="2" scope="col">
-                            <span><?= $block->escapeHtml(__('Products')) ?></span>
+                            <span><?= $escaper->escapeHtml(__('Products')) ?></span>
                         </th>
                         <th class="col price" scope="col">
                             <span>Original Price</span>
@@ -84,7 +85,7 @@
                             <span>Quote Price</span>
                         </th>
                         <th class="col qty" scope="col">
-                            <span><?= $block->escapeHtml(__('Quantity')) ?></span>
+                            <span><?= $escaper->escapeHtml(__('Quantity')) ?></span>
                         </th>
                         <th class="col subtotal" scope="col"><span>Subtotal</span></th>
                         <th class="col action"></th>
@@ -97,9 +98,9 @@
                                 <td class="product-image">
                                     <?php if ($item->getProductId() != 0): ?>
                                         <span class="product-image-container">
-                                            <img class="product-image" 
-                                                 src="<?php echo $block->getProductImage($item->getSku(), 'category_page_list')->getImageUrl(); ?>" 
-                                                 alt="<?php echo $block->escapeHtml($item->getName()) ?>"/>
+                                            <img class="product-image"
+                                                 src="<?= $escaper->escapeUrl($block->getProductImage($item->getSku(), 'category_page_list')->getImageUrl()) ?>"
+                                                 alt="<?= $escaper->escapeHtmlAttr($item->getName()) ?>"/>
                                         </span>
                                     <?php else: ?>
                                         &nbsp;
@@ -107,21 +108,21 @@
                                 </td>
                                 <td class="product-description">
                                     <?php if ($item->getProductId() != 0): ?>
-                                        <a href="<?= $block->getProductUrl($item->getSku()) ?>">
+                                        <a href="<?= $escaper->escapeUrl($block->getProductUrl($item->getSku())) ?>">
                                             <div class="product-item-details">
-                                                <?= $block->escapeHtml(__($item->getName())) ?>
+                                                <?= $escaper->escapeHtml(__($item->getName())) ?>
                                             </div>
                                         </a>
                                     <?php else: ?>
                                         <div class="product-item-details">
-                                            <?= $block->escapeHtml(__($item->getName())) ?>
+                                            <?= $escaper->escapeHtml(__($item->getName())) ?>
                                         </div>
                                     <?php endif; ?>
                                 </td>
                                 <td class="col price" data-th="Price">
                                     <span class="price-excluding-tax" data-label="Excl. Tax">
                                         <span class="cart-price"><span class="price">
-                                            <?= $this->helper('Magento\Framework\Pricing\Helper\Data')->currency($item->getUnitPrice(), true, false); ?>
+                                            <?= $escaper->escapeHtml($block->helper(\Magento\Framework\Pricing\Helper\Data::class)->currency($item->getUnitPrice(), true, false)) ?>
                                         </span></span>
                                     </span>
                                 </td>
@@ -132,7 +133,7 @@
                                         </label>
                                         <div class="control quote_price">
                                             <span style="font-size: 1.8rem; font-weight: 700; color: #666666">$ </span>
-                                            <input id="cart-quote_price" name="quote[<?= (int)$item->getItemId() ?>][quote_price]" data-cart-item-id="" value="<?= $item->getUnitPrice() ?>" type="number" title="Quote Price" class="input-text price" step="any" data-validate="{required:true,'validate-greater-than-zero':true}" data-role="cart-item-quote-price" style="width: 100px">
+                                            <input id="cart-quote_price" name="quote[<?= (int)$item->getItemId() ?>][quote_price]" data-cart-item-id="" value="<?= $escaper->escapeHtmlAttr($item->getUnitPrice()) ?>" type="number" title="Quote Price" class="input-text price" step="any" data-validate="{required:true,'validate-greater-than-zero':true}" data-role="cart-item-quote-price" style="width: 100px">
                                         </div>
                                     </div>
                                 </td>
@@ -143,7 +144,7 @@
                                                value="<?= (int)$item->getQtyOrdered() ?>"
                                                type="number"
                                                size="4"
-                                               title="<?= $block->escapeHtml(__('Qty')) ?>"
+                                               title="<?= $escaper->escapeHtml(__('Qty')) ?>"
                                                class="input-text qty"
                                                data-validate="{required:true,'validate-greater-than-zero':true}"
                                                data-role="quote-item-qty"/>
@@ -153,12 +154,12 @@
                                     <span class="price-excluding-tax" data-label="Excl. Tax">
                                         <span class="cart-price"><span class="price">
                                             <?php $subtotal = $item->getUnitPrice()*(int)$item->getQtyOrdered(); ?>
-                                            <?= $this->helper('Magento\Framework\Pricing\Helper\Data')->currency($subtotal, true, false); ?>
+                                            <?= $escaper->escapeHtml($block->helper(\Magento\Framework\Pricing\Helper\Data::class)->currency($subtotal, true, false)) ?>
                                         </span></span>
                                     </span>
                                 </td>
                                 <td>
-                                    <a href="javascript:void(0)" title="<?= $block->escapeHtml(__('Remove item')) ?>"
+                                    <a href="javascript:void(0)" title="<?= $escaper->escapeHtml(__('Remove item')) ?>"
                                        class="action action-delete" id="<?= (int)$item->getItemId() ?>">
                                         <i class="fa fa-trash"></i>
                                     </a>
@@ -170,7 +171,7 @@
                             <td colspan="4">
                                 <div class="messages">
                                     <div class="message-warning warning message" data-ui-id="message-warning">
-                                        <div><?= $block->escapeHtml(__('You have no items in your quote.')) ?></div>
+                                        <div><?= $escaper->escapeHtml(__('You have no items in your quote.')) ?></div>
                                     </div>
                                 </div>
                             </td>
@@ -182,9 +183,9 @@
             <div class="cart main actions col-md-12">
                 <?php if ($block->getContinueShoppingUrl()): ?>
                     <a class="action continue"
-                       href="<?= $block->escapeUrl($block->getContinueShoppingUrl()) ?>"
-                       title="<?= $block->escapeHtml(__('Continue Shopping')) ?>">
-                        <span><?= __('Continue Shopping') ?></span>
+                       href="<?= $escaper->escapeUrl($block->getContinueShoppingUrl()) ?>"
+                       title="<?= $escaper->escapeHtml(__('Continue Shopping')) ?>">
+                        <span><?= $escaper->escapeHtml(__('Continue Shopping')) ?></span>
                     </a>
                 <?php endif; ?>
                 <input type="hidden" name="update_quote_action" id="event" value="">
@@ -192,43 +193,43 @@
                         name="update_quote_action"
                         data-quote-empty=""
                         value="empty_quote"
-                        title="<?= $block->escapeHtml(__('Clear Quote')) ?>"
+                        title="<?= $escaper->escapeHtml(__('Clear Quote')) ?>"
                         class="action clear"
                         id="empty_quote_button"
                         onclick="getValue('empty_quote')"
                         <?php if (count($items) < 1) {
                             echo 'disabled';
                         } ?>>
-                    <span><?= $block->escapeHtml(__('Clear Quote')) ?></span>
+                    <span><?= $escaper->escapeHtml(__('Clear Quote')) ?></span>
                 </button>
                 <button type="submit"
                         name="update_quote_action"
                         data-quote-item-update=""
                         value="update_qty"
-                        title="<?= $block->escapeHtml(__('Update Quote')) ?>"
+                        title="<?= $escaper->escapeHtml(__('Update Quote')) ?>"
                         class="action update"
                         onclick="getValue('update_qty')"
                         <?php if (count($items) < 1) {
                             echo 'disabled';
                         } ?>>
-                    <span><?= $block->escapeHtml(__('Update Quote')) ?></span>
+                    <span><?= $escaper->escapeHtml(__('Update Quote')) ?></span>
                 </button>
                 <input type="hidden" value="" id="update_quote_action_container" data-quote-item-update=""/>
             </div>
         </form>
 
-        <p class="quote-info-text"><?= $block->escapeHtml(__("When you are happy with your products please fill in the fields below, click 'Request Quote' and a member of our team will respond with a price and delivery information.")) ?></p>
+        <p class="quote-info-text"><?= $escaper->escapeHtml(__("When you are happy with your products please fill in the fields below, click 'Request Quote' and a member of our team will respond with a price and delivery information.")) ?></p>
 
         <form class="form-cart"
-              action="<?= $block->getFormAction(); ?>"
-              id="trade_account_submit"
+              action="<?= $escaper->escapeUrl($block->getFormAction()) ?>"
+              id="simple_quote_submit"
               method="post"
-              data-hasrequired="<?php echo $block->escapeHtmlAttr(__('* Required Fields')) ?>"
+              data-hasrequired="<?= $escaper->escapeHtmlAttr(__('* Required Fields')) ?>"
               data-mage-init='{"validation":{}}'>
 
-            <input type="hidden" name="form_key" value="<?= $block->getFormKey() ?>"/>
+            <input type="hidden" name="form_key" value="<?= $escaper->escapeHtmlAttr($block->getFormKey()) ?>"/>
 
-            <input type="hidden" name="quote_id" value="<?= $block->getQuoteIdFromCustomer() ?>"/>
+            <input type="hidden" name="quote_id" value="<?= $escaper->escapeHtmlAttr($block->getQuoteIdFromCustomer()) ?>"/>
 
             <div class="address-option-container col-md-12">
 
@@ -236,11 +237,11 @@
 
                     <div class="field quote-name-field required">
                         <label for="quote_name"
-                               class="label"><span><?= $block->escapeHtml(__('Quote Name')) ?></span></label>
+                               class="label"><span><?= $escaper->escapeHtml(__('Quote Name')) ?></span></label>
                         <div class="control">
                             <input name="quote_name" autocomplete="off" id="quote_name"
                                    value=""
-                                   title="<?= $block->escapeHtmlAttr(__('Quote/Order Name')) ?>"
+                                   title="<?= $escaper->escapeHtmlAttr(__('Quote/Order Name')) ?>"
                                    data-validate="{required:true}"
                                    class="input-text" type="text">
                         </div>
@@ -248,17 +249,17 @@
 
                     <div class="field address-option-field required">
                         <label for="address_id"
-                               class="label"><span><?= $block->escapeHtml(__('Delivery Address')) ?></span></label>
+                               class="label"><span><?= $escaper->escapeHtml(__('Delivery Address')) ?></span></label>
                         <div class="control">
                             <select id="address_id" class="input-select" name="address_id"
                                     data-validate="{required:true}">
-                                <option value=""><?= $block->escapeHtml(__('Select Address')); ?></option>
+                                <option value=""><?= $escaper->escapeHtml(__('Select Address')); ?></option>
                                 <?php foreach ($block->getCustomerAddresses() as $addressId => $address) { ?>
-                                    <option value="<?= $block->escapeHtmlAttr($addressId) ?>">
-                                        <?= $block->escapeHtml($address); ?>
+                                    <option value="<?= $escaper->escapeHtmlAttr($addressId) ?>">
+                                        <?= $escaper->escapeHtml($address); ?>
                                     </option>
                                 <?php } ?>
-                                <option value="new"><?= $block->escapeHtml(__('New Address')); ?></option>
+                                <option value="new"><?= $escaper->escapeHtml(__('New Address')); ?></option>
                             </select>
                         </div>
                     </div>
@@ -269,91 +270,91 @@
 
                     <div class="field col-md-6 required">
                         <label for="forename"
-                               class="label"><span><?= $block->escapeHtml(__('Forename')) ?></span></label>
+                               class="label"><span><?= $escaper->escapeHtml(__('Forename')) ?></span></label>
                         <div class="control">
                             <input name="forename" autocomplete="forename" id="forename"
-                                   value="<?= $block->getForename(); ?>"
-                                   title="<?= $block->escapeHtmlAttr(__('Forename')) ?>"
+                                   value="<?= $escaper->escapeHtmlAttr($block->getForename()) ?>"
+                                   title="<?= $escaper->escapeHtmlAttr(__('Forename')) ?>"
                                    class="input-text required" type="text">
                         </div>
                     </div>
 
                     <div class="field col-md-6 required">
-                        <label for="surname" class="label"><span><?= $block->escapeHtml(__('Surname')) ?></span></label>
+                        <label for="surname" class="label"><span><?= $escaper->escapeHtml(__('Surname')) ?></span></label>
                         <div class="control">
                             <input name="surname" id="surname"
-                                   title="<?= $block->escapeHtmlAttr(__('Surname')) ?>" class="input-text required"
+                                   title="<?= $escaper->escapeHtmlAttr(__('Surname')) ?>" class="input-text required"
                                    autocomplete="off"
-                                   type="text" value="<?= $block->escapeHtmlAttr($block->getSurname()); ?>">
+                                   type="text" value="<?= $escaper->escapeHtmlAttr($block->getSurname()); ?>">
                         </div>
                     </div>
 
                     <div class="field col-md-6 required">
-                        <label for="company" class="label"><span><?= $block->escapeHtml(__('Company')) ?></span></label>
+                        <label for="company" class="label"><span><?= $escaper->escapeHtml(__('Company')) ?></span></label>
                         <div class="control">
-                            <input name="company" id="company" title="<?= $block->escapeHtmlAttr(__('Company')) ?>"
+                            <input name="company" id="company" title="<?= $escaper->escapeHtmlAttr(__('Company')) ?>"
                                    class="input-text required" autocomplete="off"
                                    type="text"
-                                   value="<?= $block->escapeHtmlAttr($block->getCompany()); ?>">
+                                   value="<?= $escaper->escapeHtmlAttr($block->getCompany()); ?>">
                         </div>
                     </div>
 
                     <div class="field col-md-6 required">
                         <label for="telephone"
-                               class="label"><span><?= $block->escapeHtml(__('Telephone')) ?></span></label>
+                               class="label"><span><?= $escaper->escapeHtml(__('Telephone')) ?></span></label>
                         <div class="control">
                             <input name="telephone"
-                                   title="<?= $block->escapeHtmlAttr(__('Telephone')) ?>"
+                                   title="<?= $escaper->escapeHtmlAttr(__('Telephone')) ?>"
                                    id="telephone"
                                    class="input-text required"
                                    autocomplete="off"
-                                   type="text" value="<?= $block->escapeHtmlAttr($block->getTelephone()); ?>">
+                                   type="text" value="<?= $escaper->escapeHtmlAttr($block->getTelephone()); ?>">
                         </div>
                     </div>
 
                     <div class="field col-md-6 required">
                         <label for="address-line-1"
-                               class="label"><span><?= $block->escapeHtml(__('Address Line 1')) ?></span></label>
+                               class="label"><span><?= $escaper->escapeHtml(__('Address Line 1')) ?></span></label>
                         <div class="control">
                             <input name="address_line_1"
-                                   title="<?= $block->escapeHtmlAttr(__('Address Line 1')) ?>"
+                                   title="<?= $escaper->escapeHtmlAttr(__('Address Line 1')) ?>"
                                    id="address-line-1"
                                    class="input-text required" autocomplete="off"
-                                   type="text" value="<?= $block->escapeHtmlAttr($block->getAddressLine1()); ?>">
+                                   type="text" value="<?= $escaper->escapeHtmlAttr($block->getAddressLine1()); ?>">
                         </div>
                     </div>
 
                     <div class="field col-md-6">
                         <label for="address-line-2"
-                               class="label"><span><?= $block->escapeHtml(__('Address Line 2')) ?></span></label>
+                               class="label"><span><?= $escaper->escapeHtml(__('Address Line 2')) ?></span></label>
                         <div class="control">
                             <input name="address_line_2"
-                                   title="<?= $block->escapeHtmlAttr(__('Address Line 2')) ?>"
+                                   title="<?= $escaper->escapeHtmlAttr(__('Address Line 2')) ?>"
                                    id="address-line-2"
                                    class="input-text" autocomplete="off"
-                                   type="text" value="<?= $block->escapeHtmlAttr($block->getAddressLine2()); ?>">
+                                   type="text" value="<?= $escaper->escapeHtmlAttr($block->getAddressLine2()); ?>">
                         </div>
                     </div>
 
                     <div class="field col-md-6 required">
-                        <label for="city" class="label"><span><?= $block->escapeHtml(__('City')) ?></span></label>
+                        <label for="city" class="label"><span><?= $escaper->escapeHtml(__('City')) ?></span></label>
                         <div class="control">
                             <input name="city"
-                                   title="<?= $block->escapeHtmlAttr(__('City')) ?>"
+                                   title="<?= $escaper->escapeHtmlAttr(__('City')) ?>"
                                    id="city"
                                    class="input-text required" autocomplete="off"
-                                   type="text" value="<?= $block->escapeHtmlAttr($block->getCity()); ?>">
+                                   type="text" value="<?= $escaper->escapeHtmlAttr($block->getCity()); ?>">
                         </div>
                     </div>
 
                     <div class="field col-md-6 required">
-                        <label for="country" class="label"><span><?= $block->escapeHtml(__('Country')) ?></span></label>
+                        <label for="country" class="label"><span><?= $escaper->escapeHtml(__('Country')) ?></span></label>
                         <div class="control">
                             <select name="country_id" id="country" class="input-select required">
-                                <option value=""><?= $block->escapeHtml(__('Select Country')); ?></option>
+                                <option value=""><?= $escaper->escapeHtml(__('Select Country')); ?></option>
                                 <?php foreach ($block->getCountries() as $countryArray) { ?>
-                                    <option value="<?= $block->escapeHtmlAttr($countryArray['value']) ?>" <?= ($countryArray['value'] == $block->getCountry()) ? "selected" : ''; ?>>
-                                        <?= $block->escapeHtml($countryArray['label']); ?>
+                                    <option value="<?= $escaper->escapeHtmlAttr($countryArray['value']) ?>" <?= ($countryArray['value'] == $block->getCountry()) ? "selected" : ''; ?>>
+                                        <?= $escaper->escapeHtml($countryArray['label']); ?>
                                     </option>
                                 <?php } ?>
                             </select>
@@ -362,15 +363,15 @@
 
                     <div class="field col-md-6 required">
                         <label for="postcode"
-                               class="label"><span><?= $block->escapeHtml(__('Postcode')) ?></span></label>
+                               class="label"><span><?= $escaper->escapeHtml(__('Postcode')) ?></span></label>
                         <div class="control">
                             <input name="postcode"
-                                   title="<?= $block->escapeHtmlAttr(__('Postcode')) ?>"
+                                   title="<?= $escaper->escapeHtmlAttr(__('Postcode')) ?>"
                                    id="postcode"
                                    class="input-text required"
                                    autocomplete="off"
                                    type="text"
-                                   value="<?= $block->escapeHtmlAttr($block->getPostcode()); ?>">
+                                   value="<?= $escaper->escapeHtmlAttr($block->getPostcode()); ?>">
                         </div>
                     </div>
                 </fieldset>
@@ -378,10 +379,10 @@
                 <fieldset class="fieldset">
                     <div class="field quote-comment-field">
                         <label for="quote_comment"
-                               class="label"><span><?= $block->escapeHtml(__('Quote Comment')) ?></span></label>
+                               class="label"><span><?= $escaper->escapeHtml(__('Quote Comment')) ?></span></label>
                         <div class="control">
                             <textarea name="quote_comment" autocomplete="off" id="quote_comment"
-                                      title="<?= $block->escapeHtmlAttr(__('Quote Comment')) ?>"
+                                      title="<?= $escaper->escapeHtmlAttr(__('Quote Comment')) ?>"
                                       class="input-textarea"
                                       maxlength="255"></textarea>
                         </div>
@@ -396,13 +397,13 @@
                         name="quote_action"
                         data-quote-item-submit=""
                         value="submit_quote"
-                        title="<?= $block->escapeHtml(__('Request Quote')) ?>"
+                        title="<?= $escaper->escapeHtml(__('Request Quote')) ?>"
                         class="action submit primary"
                         id="submit_quote"
                     <?php if (count($items) < 1) {
                         echo 'disabled';
                     } ?>>
-                    <span><?= $block->escapeHtml(__('Request Quote')) ?></span>
+                    <span><?= $escaper->escapeHtml(__('Request Quote')) ?></span>
                 </button>
             </div>
 
@@ -414,7 +415,7 @@
             'jquery',
             'mage/mage'
         ], function ($) {
-            var dataForm = $('#trade_account_submit');
+            var dataForm = $('#simple_quote_submit');
             dataForm.mage('validation', {});
         });
     </script>
@@ -429,7 +430,7 @@
             $(document).ready(function () {
 
                 $.fn.removeItemPostFunction = function (itemId) {
-                    var posturl = "<?php echo $block->getUrl() . 'trade/quote/deletequoteitem'?>";
+                    var posturl = "<?= $escaper->escapeUrl($block->getUrl() . 'trade/quote/deletequoteitem') ?>";
                     $.ajax({
                         url: posturl,
                         type: 'POST',
@@ -446,7 +447,7 @@
                 }
 
                 $(".action-delete").click(function () {
-                    if (!confirm('<?= __("Are you sure?")?>')) {
+                    if (!confirm('<?= $escaper->escapeJs(__('Are you sure?')) ?>')) {
                         return;
                     }
                     var itemId = $(this).attr('id');
@@ -454,7 +455,7 @@
                 });
 
                 $.fn.searchItemFunction = function (search_text) {
-                    var posturl = "<?php echo $block->getUrl() . 'trade/quote/productsearch'?>";
+                    var posturl = "<?= $escaper->escapeUrl($block->getUrl() . 'trade/quote/productsearch') ?>";
                     $.ajax({
                         url: posturl,
                         type: 'POST',
@@ -526,7 +527,7 @@
                 });
 
                 $.fn.addItemPostFunction = function (itemId) {
-                    var posturl = "<?php echo $block->getUrl() . 'trade/quote/addtoquote'?>";
+                    var posturl = "<?= $escaper->escapeUrl($block->getUrl() . 'trade/quote/addtoquote') ?>";
                     $.ajax({
                         url: posturl,
                         type: 'POST',
@@ -568,7 +569,7 @@
                     }
                 });
 
-                $("#trade_account_submit").submit(function (e) {
+                $("#simple_quote_submit").submit(function (e) {
                     var addressOption = $("#address_id option:selected").val();
                     var event = $('#event').val();
 
@@ -595,5 +596,5 @@
     </script>
 <?php else: ?>
     <a class="login-to-quote"
-       href="<?php echo $block->getBaseUrl(); ?>customer/account/login"><?= $block->escapeHtml(__('Login to add items to quote')) ?></a>
+       href="<?= $escaper->escapeUrl($block->getBaseUrl() . 'customer/account/login') ?>"><?= $escaper->escapeHtml(__('Login to add items to quote')) ?></a>
 <?php endif; ?>

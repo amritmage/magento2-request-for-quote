@@ -22,7 +22,7 @@ class ViewRequest extends \Razecode\SimpleQuote\Controller\Adminhtml\Quote
                 
             } catch (\Exception $e) {
                 $this->logger->critical($e);
-                $this->messageManager->addError(__('Exception occurred during trade quote load'));
+                $this->messageManager->addErrorMessage(__('Exception occurred during trade quote load'));
                 $resultRedirect->setPath('trade/quote/index');
                 return $resultRedirect;
             }

@@ -108,12 +108,6 @@ class Email extends \Magento\Framework\View\Element\Template
         return false;
     }
 
-    public function getAccountNumber()
-    {
-        $customer = $this->getCustomer();
-        return $customer ? $customer->getData('account_number') : null;
-    }
-
     public function getCustomer()
     {
         if ($this->customerSession->isLoggedIn()) {

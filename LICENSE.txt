@@ -1,0 +1,36 @@
+Proprietary Software License
+
+Copyright (c) Razecode. All rights reserved.
+
+This Magento 2 extension ("Software") is licensed, not sold.
+
+1. Grant of license
+   Subject to purchase of a valid license, Razecode grants the licensee a
+   non-exclusive, non-transferable right to install and use the Software on
+   Magento installations covered by that license (as stated in the purchase
+   terms: single domain, multi-domain, or developer).
+
+2. Restrictions
+   The licensee may not redistribute, resell, sublicense, publish, or share
+   the Software (or modified versions) with third parties, except as allowed
+   by the purchase terms. Source code may be modified for the licensee's own
+   Magento stores under the same license restrictions.
+
+3. Ownership
+   Razecode retains all rights, title, and interest in the Software. Magento
+   trademarks remain the property of Adobe Inc. / Magento.
+
+4. Warranty disclaimer
+   The Software is provided "as is", without warranty of any kind, express or
+   implied, including merchantability or fitness for a particular purpose.
+
+5. Limitation of liability
+   To the maximum extent permitted by law, Razecode is not liable for any
+   indirect, incidental, or consequential damages arising from use of the
+   Software.
+
+6. Support and updates
+   Support and updates are provided only according to the active support plan
+   included with the license purchase.
+
+For licensing questions, contact Razecode.

@@ -1,15 +1,10 @@
 <?xml version="1.0"?>
 <!--
 /**
- * Copyright © Magento, Inc. All rights reserved.
- * See COPYING.txt for license details.
+ * Copyright © Razecode. All rights reserved.
  */
 -->
 <page xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" layout="2columns-left" xsi:noNamespaceSchemaLocation="urn:magento:framework:View/Layout/etc/page_configuration.xsd">
     <update handle="customer_account"/>
-    <body>
-        <referenceBlock name="content">
-            <!-- <block class="Magento\Customer\Block\Account\Dashboard\Info" name="customer_account_dashboard_trade" after="customer_account_dashboard_info" template="Razecode_SimpleQuote::account/dashboard/info.phtml"/> -->
-        </referenceBlock>
-    </body>
+    <body/>
 </page>

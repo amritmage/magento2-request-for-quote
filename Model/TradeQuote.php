@@ -21,7 +21,6 @@ class TradeQuote extends AbstractModel
     protected $apiAllowedFields = [
         'entity_id',
         'customer_id',
-        'customer_number',
         'company_name',
         'email_address',
         'status',

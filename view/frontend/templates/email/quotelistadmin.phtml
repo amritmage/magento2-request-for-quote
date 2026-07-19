@@ -1,7 +1,6 @@
 <?php if ($items = $block->getQuoteItems()): ?>
     
     <?php $address = $block->getQuoteAddress(); ?>
-    <?php $customerAccNo = ($block->getAccountNumber()) ? $block->getAccountNumber() : '' ; ?>
     <?php $companyName = ($address->getCompany()) ? $address->getCompany() : '' ; ?>
     <?php $customerEmail = ($address->getEmail()) ? $address->getEmail() : '' ; ?>
     <?php $street = ($address->getStreet()) ? $address->getStreet() : '' ; ?>
@@ -10,29 +9,28 @@
     <?php $country = ($address->getCountryId()) ? $block->getCountryname($address->getCountryId()) : '' ; ?>
     <?php $telephone = ($address->getTelephone()) ? $address->getTelephone() : '' ; ?>
 
-    <p><?php echo __('A new quote request has been received.') ?></p>
+    <p><?= $escaper->escapeHtml(__('A new quote request has been received.')) ?></p>
 
-    <p><strong><?php echo __('Customer Number: ') ?></strong><?php echo __($customerAccNo) ?></p>
-    <p><strong><?php echo __('Company Name: ') ?></strong><?php echo __($companyName) ?></p>
-    <p><strong><?php echo __('Email Address: ') ?></strong><?php echo __($customerEmail) ?></p>
-    <p><strong><?php echo __('Delivery Address: ') ?></strong></p>
-    <p><?php echo __($street) ?></p>
-    <p><?php echo __($city) ?><?php echo __($postcode) ?></p>
-    <p><?php echo __($country) ?></p>
-    <p><?php echo __($telephone) ?></p>
+    <p><strong><?= $escaper->escapeHtml(__('Company Name: ')) ?></strong><?= $escaper->escapeHtml(__($companyName)) ?></p>
+    <p><strong><?= $escaper->escapeHtml(__('Email Address: ')) ?></strong><?= $escaper->escapeHtml(__($customerEmail)) ?></p>
+    <p><strong><?= $escaper->escapeHtml(__('Delivery Address: ')) ?></strong></p>
+    <p><?= $escaper->escapeHtml(is_array($street) ? implode(', ', $street) : __($street)) ?></p>
+    <p><?= $escaper->escapeHtml(__($city)) ?><?= $escaper->escapeHtml(__($postcode)) ?></p>
+    <p><?= $escaper->escapeHtml(__($country)) ?></p>
+    <p><?= $escaper->escapeHtml(__($telephone)) ?></p>
     <?php if ($block->getQuoteComment()): ?>
-        <p><strong><?php echo __('Comment: ') ?></strong><?php echo __($block->getQuoteComment()) ?></p>
+        <p><strong><?= $escaper->escapeHtml(__('Comment: ')) ?></strong><?= $escaper->escapeHtml(__($block->getQuoteComment())) ?></p>
     <?php endif; ?>
     <br/>
-    <p><strong><?php echo __('Quote Ref: #') ?></strong><?php echo __($block->getQuoteId()) ?></p>
+    <p><strong><?= $escaper->escapeHtml(__('Quote Ref: #')) ?></strong><?= $escaper->escapeHtml(__($block->getQuoteId())) ?></p>
     <br/>
-    <p><?php echo __('Items'); ?>
+    <p><?= $escaper->escapeHtml(__('Items')) ?>
     <table class="email-items">
         <thead>
             <tr>
-                <th class="item-info"><?php echo __('Product Name'); ?></th>
-                <th class="item-info"><?php echo __('Product Sku'); ?></th>
-                <th class="item-info"><?php echo __('Quantity'); ?></th>
+                <th class="item-info"><?= $escaper->escapeHtml(__('Product Name')) ?></th>
+                <th class="item-info"><?= $escaper->escapeHtml(__('Product Sku')) ?></th>
+                <th class="item-info"><?= $escaper->escapeHtml(__('Quantity')) ?></th>
             </tr>
         </thead>
         <tbody>
@@ -40,17 +38,17 @@
                 <tr>
                     <td class="item-info">
                         <p>
-                            <?php echo __($_item->getName()); ?>
+                            <?= $escaper->escapeHtml(__($_item->getName())) ?>
                         </p>
                     </td>
                     <td class="item-info">
                         <p>
-                            <?php echo __($_item->getSku()); ?>
+                            <?= $escaper->escapeHtml(__($_item->getSku())) ?>
                         </p>
                     </td>
                     <td class="item-info">
                         <p>
-                            <?php echo $_item->getQtyOrdered(); ?>
+                            <?= $escaper->escapeHtml((string)$_item->getQtyOrdered()) ?>
                         </p>
                     </td>
                 </tr>

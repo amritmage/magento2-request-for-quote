@@ -156,7 +156,7 @@ class RejectQuote extends \Magento\Backend\App\Action
             return true;
 
         } catch (\Exception $e) {
-            $this->messageManager->addError(__($e->getMessage()));
+            $this->messageManager->addErrorMessage(__($e->getMessage()));
         }
     }
 

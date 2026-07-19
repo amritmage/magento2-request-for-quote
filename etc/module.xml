@@ -1,11 +1,12 @@
 <?xml version="1.0"?>
 <!--
 /**
- * Copyright © 2015 Razecode. All rights reserved.
+ * Copyright © Razecode. All rights reserved.
  */
 -->
-<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:framework:Module/etc/module.xsd">
-    <module name="Razecode_SimpleQuote" setup_version="1.0.0">
+<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="urn:magento:framework:Module/etc/module.xsd">
+    <module name="Razecode_SimpleQuote">
         <sequence>
             <module name="Magento_Catalog"/>
             <module name="Magento_Checkout"/>
@@ -13,6 +14,7 @@
             <module name="Magento_Sales"/>
             <module name="Magento_Backend"/>
             <module name="Magento_Config"/>
+            <module name="Magento_Email"/>
         </sequence>
     </module>
 </config>

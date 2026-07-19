@@ -2,7 +2,6 @@
 namespace Razecode\SimpleQuote\Block\Trade\Quote;
 
 use Magento\Framework\App\Request\DataPersistorInterface;
-use Magento\Framework\App\ObjectManager;
 
 class Index extends \Magento\Framework\View\Element\Template
 {
@@ -64,11 +63,11 @@ class Index extends \Magento\Framework\View\Element\Template
     {
         $collection = '';
         if ($this->customerSession->isLoggedIn()) {
-            $customerId = $this->getLoggedinCustomerId();
+            $customerId = (int)$this->getLoggedinCustomerId();
             $collection = $this->tradeQuoteItemCollectionFactory->create();
             $collection->getSelect()->join(
                 ['quote' => 'trade_quote'],
-                "main_table.quote_id = quote.entity_id AND quote.customer_id = $customerId AND quote.status = 0"
+                'main_table.quote_id = quote.entity_id AND quote.customer_id = ' . $customerId . ' AND quote.status = 0'
             );
             return $collection;
         } else {
@@ -211,28 +210,13 @@ class Index extends \Magento\Framework\View\Element\Template
     }
 
     /**
-     * Get Data Persistor
-     *
-     * @return DataPersistorInterface
-     */
-    private function getDataPersistor()
-    {
-        if ($this->dataPersistor === null) {
-            $this->dataPersistor = ObjectManager::getInstance()
-                ->get(DataPersistorInterface::class);
-        }
-
-        return $this->dataPersistor;
-    }
-
-    /**
      * Retrieve form data
      *
      * @return mixed
      */
     public function getFormData()
     {
-        $data = $this->getDataPersistor()->get('trade_quote');
+        $data = $this->dataPersistor->get('trade_quote');
         if ($data) {
             return $data;
         }

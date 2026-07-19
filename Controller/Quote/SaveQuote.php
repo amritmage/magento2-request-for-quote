@@ -5,12 +5,12 @@ use Razecode\SimpleQuote\Model\TradeQuote;
 use Razecode\SimpleQuote\Model\TradeQuoteAddress;
 use Razecode\SimpleQuote\Model\Source\QuoteStatus;
 use Magento\Customer\Api\Data\CustomerInterface;
+use Magento\Framework\App\Action\HttpPostActionInterface;
 use Magento\Framework\App\Request\DataPersistorInterface;
-use Magento\Framework\App\ObjectManager;
+use Magento\Framework\DB\Sql\Expression;
 use Magento\Framework\Exception\LocalizedException;
-use Zend_Validate;
 
-class SaveQuote extends \Magento\Framework\App\Action\Action
+class SaveQuote extends \Magento\Customer\Controller\AbstractAccount implements HttpPostActionInterface
 {
     const XML_PATH_MODULE_ENABLED = 'trade_quote/quote/enable';
     const XML_PATH_SEND_EMAIL_TO = 'trade_quote/quote/send_email_to';
@@ -101,22 +101,29 @@ class SaveQuote extends \Magento\Framework\App\Action\Action
     public function execute()
     {
         $params = $this->getRequest()->getPostValue();
-        if (!$params) {
-            $this->_redirect('trade/quote');
-            return;
+        if (!$params || empty($params['update_quote_action'])) {
+            return $this->resultRedirectFactory->create()->setPath('trade/quote');
         }
-    
+
+        $quoteId = isset($params['quote_id']) ? (int)$params['quote_id'] : 0;
+        $ownedQuote = $this->getOwnedDraftQuote($quoteId);
+        if (!$ownedQuote) {
+            $this->messageManager->addErrorMessage(__('Please select an appropriate quote.'));
+            return $this->resultRedirectFactory->create()->setPath('trade/quote');
+        }
+
         try {
             if ($params['update_quote_action'] == 'update_qty') {
-
-                if ($params['quote']) {
+                if (!empty($params['quote']) && is_array($params['quote'])) {
                     foreach ($params['quote'] as $key => $value) {
-                        $itemId = $key;
+                        $itemId = (int)$key;
+                        if (!$this->itemBelongsToQuote($itemId, $quoteId)) {
+                            continue;
+                        }
                         $qty = $value['qty'];
                         $quotePrice = $value['quote_price'];
-                        $netCost = $qty*$quotePrice;
+                        $netCost = $qty * $quotePrice;
                         try {
-                            /****  SAVE QUOTE ITEM DATA ****/
                             if ($qty == 0) {
                                 $quoteItemModel = $this->tradeQuoteItemFactory->create();
                                 $quoteItemModel->setItemId($itemId);
@@ -132,90 +139,125 @@ class SaveQuote extends \Magento\Framework\App\Action\Action
                         } catch (\Exception $e) {
                             $this->dataPersistor->set('trade_quote', $this->getRequest()->getParams());
                             $this->messageManager->addErrorMessage(__('There was an error while updating quote.'));
+                            return $this->resultRedirectFactory->create()->setPath('trade/quote');
                         }
                     }
                 }
 
                 $this->messageManager->addSuccessMessage(__('Quote has been updated successfully.'));
-                $this->_redirect('trade/quote');
+                return $this->resultRedirectFactory->create()->setPath('trade/quote');
+            }
 
-            } elseif ($params['update_quote_action'] == 'empty_quote') {
-                if ($params['quote']) {
+            if ($params['update_quote_action'] == 'empty_quote') {
+                if (!empty($params['quote']) && is_array($params['quote'])) {
                     foreach ($params['quote'] as $key => $value) {
-                        $itemId = $key;
+                        $itemId = (int)$key;
+                        if (!$this->itemBelongsToQuote($itemId, $quoteId)) {
+                            continue;
+                        }
                         try {
-                            /****  Delete all Quotes from Quote Item table ****/
                             $quoteItemModel = $this->tradeQuoteItemFactory->create();
                             $quoteItemModel->setItemId($itemId);
                             $quoteItemModel->delete();
                         } catch (\Exception $e) {
                             $this->messageManager->addErrorMessage(__('Something went wrong please try again.'));
+                            return $this->resultRedirectFactory->create()->setPath('trade/quote');
                         }
                     }
-
-                    $this->messageManager->addSuccessMessage(__('Quote has been cleared successfully.'));
-                    $this->_redirect('trade/quote');
                 }
-            } elseif ($params['update_quote_action'] == 'submit_quote') {
-                
+
+                $this->messageManager->addSuccessMessage(__('Quote has been cleared successfully.'));
+                return $this->resultRedirectFactory->create()->setPath('trade/quote');
+            }
+
+            if ($params['update_quote_action'] == 'submit_quote') {
+                $this->getCustomerSession()->setQuoteId($quoteId);
+
+                $saveQuoteShippingAddress = $this->saveQuoteShippingAddress($params);
+                $saveQuoteBillingAddress = $this->saveQuoteBillingAddress($params);
+
+                if ($saveQuoteShippingAddress !== true || $saveQuoteBillingAddress !== true) {
+                    $this->dataPersistor->set('trade_quote', $this->getRequest()->getParams());
+                    $this->messageManager->addErrorMessage(__('There was an error while saving quote address.'));
+                    return $this->resultRedirectFactory->create()->setPath('trade/quote');
+                }
+
+                $getQuoteTotalQty = $this->getQuoteTotalQty($quoteId);
+                $quoteComment = !empty($params['quote_comment'])
+                    ? htmlentities($params['quote_comment'])
+                    : '';
+
+                $ownedQuote->setTotalQty($getQuoteTotalQty);
+                $ownedQuote->setStatus(QuoteStatus::STATE_OUTSTANDING);
+                $ownedQuote->setConvertedAt($this->timezone->date());
+                $ownedQuote->setQuoteName($params['quote_name'] ?? '');
+                $ownedQuote->setQuoteComment($quoteComment);
+                $ownedQuote->setQuoteType(TradeQuote::TYPE_REQUEST);
+                $ownedQuote->save();
+
+                $emailSent = true;
                 try {
-                    $quoteId = $params['quote_id'];
-
-                    $this->getCustomerSession()->setQuoteId($quoteId);
-
-                    $saveQuoteShippingAddress = $this->saveQuoteShippingAddress($params);
-
-                    $saveQuoteBillingAddress = $this->saveQuoteBillingAddress($params);
-
-                    if ($saveQuoteShippingAddress === true && $saveQuoteBillingAddress === true) {
-
-                        $getQuoteEntityId = $this->getQuoteEntityId($quoteId);
-                        $getQuoteTotalQty = $this->getQuoteTotalQty($quoteId);
-
-                        $getQuoteComment = ($params['quote_comment']) ? $params['quote_comment'] : '';
-                        $quoteComment = htmlentities($getQuoteComment);
-
-                        $quoteModel = $this->tradeQuoteFactory->create();
-                        $quoteModel->setEntityId($getQuoteEntityId);
-                        $quoteModel->setTotalQty($getQuoteTotalQty);
-                        $quoteModel->setStatus(QuoteStatus::STATE_OUTSTANDING);
-                        $quoteModel->setConvertedAt($this->timezone->date());
-                        $quoteModel->setQuoteName($params['quote_name']);
-                        $quoteModel->setQuoteComment($quoteComment);
-                        $quoteModel->setQuoteType(TradeQuote::TYPE_REQUEST);
-                        $quoteModel->save();
-
-                        $adminMail = $this->sendMailToAdmin($params);
-
-                        $userMail = $this->sendMailToUser($params);
-
-                        if ($adminMail === true && $userMail === true) {
-                            $getQuoteEntityId = $this->getQuoteEntityId($quoteId);
-                            $quoteModel = $this->tradeQuoteFactory->create();
-                            $quoteModel->setEntityId($getQuoteEntityId);
-                            $quoteModel->setEmailStatus(1);
-                            $quoteModel->save();
-                        }
-
-                        $this->messageManager->addSuccessMessage(__('Quote request has been submitted successfully.'));
-                        $this->_redirect('trade/quote/success/');
-
-                    } else {
-                        $this->dataPersistor->set('trade_quote', $this->getRequest()->getParams());
-                        $this->messageManager->addErrorMessage(__('There was an error while saving quote address.'));
-                        $this->_redirect('trade/quote/');
+                    if ($this->sendMailToAdmin($params) !== true || $this->sendMailToUser($params) !== true) {
+                        $emailSent = false;
                     }
-                    
                 } catch (\Exception $e) {
-                    $this->messageManager->addErrorMessage(__($e->getMessage()));
-                    $this->_redirect('trade/quote');
+                    $emailSent = false;
+                    $this->logger->error('Trade quote email failed: ' . $e->getMessage());
                 }
-                
+
+                if ($emailSent) {
+                    $ownedQuote->setEmailStatus(1);
+                    $ownedQuote->save();
+                } else {
+                    $this->messageManager->addWarningMessage(
+                        __('Quote request was submitted, but notification email could not be sent.')
+                    );
+                }
+
+                $this->messageManager->addSuccessMessage(__('Quote request has been submitted successfully.'));
+                return $this->resultRedirectFactory->create()->setPath('trade/quote/success');
             }
         } catch (\Exception $e) {
             $this->messageManager->addErrorMessage(__($e->getMessage()));
-            $this->_redirect('trade/quote');
         }
+
+        return $this->resultRedirectFactory->create()->setPath('trade/quote');
+    }
+
+    /**
+     * @param int $quoteId
+     * @return TradeQuote|null
+     */
+    private function getOwnedDraftQuote($quoteId)
+    {
+        if (!$quoteId) {
+            return null;
+        }
+
+        $quote = $this->tradeQuoteFactory->create()->load($quoteId);
+        if (!$quote->getId()
+            || (int)$quote->getCustomerId() !== (int)$this->getLoggedinCustomerId()
+            || (int)$quote->getStatus() !== QuoteStatus::STATE_INCOMPLETE
+        ) {
+            return null;
+        }
+
+        return $quote;
+    }
+
+    /**
+     * @param int $itemId
+     * @param int $quoteId
+     * @return bool
+     */
+    private function itemBelongsToQuote($itemId, $quoteId)
+    {
+        if (!$itemId || !$quoteId) {
+            return false;
+        }
+
+        $item = $this->tradeQuoteItemFactory->create()->load($itemId);
+        return $item->getId() && (int)$item->getQuoteId() === (int)$quoteId;
     }
 
     public function sendMailToAdmin($params)
@@ -260,9 +302,9 @@ class SaveQuote extends \Magento\Framework\App\Action\Action
             $transport->sendMessage();
 
             return true;
-
         } catch (\Exception $e) {
-            $this->messageManager->addError(__($e->getMessage()));
+            $this->logger->error($e->getMessage());
+            return false;
         }
     }
 
@@ -309,9 +351,9 @@ class SaveQuote extends \Magento\Framework\App\Action\Action
             $transport->sendMessage();
 
             return true;
-
         } catch (\Exception $e) {
-            $this->messageManager->addError(__($e->getMessage()));
+            $this->logger->error($e->getMessage());
+            return false;
         }
     }
 
@@ -326,13 +368,16 @@ class SaveQuote extends \Magento\Framework\App\Action\Action
 
             if ($params['address_id'] != 'new') {
                 $addressDefaultShipping = $this->getDefaultShippingAddress($this->getLoggedinCustomerId());
+                if (!$addressDefaultShipping) {
+                    return false;
+                }
                 $street = $addressDefaultShipping->getStreet();
                 $quoteAddressModel->setQuoteId($quoteId);
                 $quoteAddressModel->setEmail($this->getCustomerData()->getEmail());
                 $quoteAddressModel->setFirstname($addressDefaultShipping->getFirstname());
                 $quoteAddressModel->setLastname($addressDefaultShipping->getLastname());
-                $quoteAddressModel->setStreet($street[0]);
-                if (count($street) > 1) {
+                $quoteAddressModel->setStreet($street[0] ?? '');
+                if (is_array($street) && count($street) > 1) {
                     $quoteAddressModel->setStreet1($street[1]);
                 }
                 $quoteAddressModel->setCity($addressDefaultShipping->getCity());
@@ -382,14 +427,17 @@ class SaveQuote extends \Magento\Framework\App\Action\Action
             $quoteAddressID = '';
 
             if ($params['address_id'] != 'new') {
-                $addressDefaultBilling = $this->getDefaultShippingAddress($this->getLoggedinCustomerId());
+                $addressDefaultBilling = $this->getDefaultBillingAddress($this->getLoggedinCustomerId());
+                if (!$addressDefaultBilling) {
+                    return false;
+                }
                 $street = $addressDefaultBilling->getStreet();
                 $quoteAddressModel->setQuoteId($quoteId);
                 $quoteAddressModel->setEmail($this->getCustomerData()->getEmail());
                 $quoteAddressModel->setFirstname($addressDefaultBilling->getFirstname());
                 $quoteAddressModel->setLastname($addressDefaultBilling->getLastname());
-                $quoteAddressModel->setStreet($street[0]);
-                if (count($street) > 1) {
+                $quoteAddressModel->setStreet($street[0] ?? '');
+                if (is_array($street) && count($street) > 1) {
                     $quoteAddressModel->setStreet1($street[1]);
                 }
                 $quoteAddressModel->setCity($addressDefaultBilling->getCity());
@@ -433,7 +481,7 @@ class SaveQuote extends \Magento\Framework\App\Action\Action
     {
         $collection = $this->tradeQuoteItemCollectionFactory->create();
         $collection->addFieldToFilter('main_table.quote_id', ['eq' => $quoteId]);
-        $collection->getSelect()->columns(['total' => new \Zend_Db_Expr('SUM(qty_ordered)')])->group('quote_id');
+        $collection->getSelect()->columns(['total' => new Expression('SUM(qty_ordered)')])->group('quote_id');
 
         if ($collection->getSize() > 0) {
             foreach ($collection as $value) {

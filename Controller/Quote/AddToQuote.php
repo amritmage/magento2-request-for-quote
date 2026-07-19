@@ -1,9 +1,12 @@
 <?php
 namespace Razecode\SimpleQuote\Controller\Quote;
 
+use Magento\Framework\App\Action\HttpPostActionInterface;
 use Magento\Framework\Controller\ResultFactory;
+use Razecode\SimpleQuote\Model\Source\QuoteStatus;
+use Razecode\SimpleQuote\Model\TradeQuote;
 
-class AddToQuote extends \Magento\Framework\App\Action\Action
+class AddToQuote extends \Magento\Customer\Controller\AbstractAccount implements HttpPostActionInterface
 {
     const XML_PATH_MODULE_ENABLED = 'trade_quote/quote/enable';
     const XML_PATH_SEND_EMAIL_TO = 'trade_quote/quote/send_email_to';
@@ -57,7 +60,6 @@ class AddToQuote extends \Magento\Framework\App\Action\Action
         \Magento\Customer\Model\AddressFactory $addressFactory,
         \Magento\Framework\Stdlib\DateTime\TimezoneInterface $timezone,
         \Magento\Catalog\Model\ProductRepository $productRepository,
-        \Magento\Framework\ObjectManagerInterface $objectManager,
         \Magento\Framework\Json\Helper\Data $jsonHelper,
         \Magento\ConfigurableProduct\Model\Product\Type\Configurable $configurableproduct
     ) {
@@ -80,7 +82,6 @@ class AddToQuote extends \Magento\Framework\App\Action\Action
         $this->addressFactory = $addressFactory;
         $this->timezone = $timezone;
         $this->productRepository = $productRepository;
-        $this->objectManager = $objectManager;
         $this->jsonHelper = $jsonHelper;
         $this->configurableproduct = $configurableproduct;
         return parent::__construct($context);
@@ -97,7 +98,7 @@ class AddToQuote extends \Magento\Framework\App\Action\Action
             if ($params['form_key']) {
 
                 if ($params['product'] == '') {
-                    $this->messageManager->addError(__('Product not found.'));
+                    $this->messageManager->addErrorMessage(__('Product not found.'));
                     return $this->goBack($this->getCartUrl());
                 }
 
@@ -116,18 +117,24 @@ class AddToQuote extends \Magento\Framework\App\Action\Action
                 }
 
                 $quoteModel = $this->tradeQuoteFactory->create();
-                $quoteModel->setData($params);
                 if (isset($quoteId) && $quoteId != '') {
-                    $quoteModel->setEntityId($quoteId);
+                    $quoteModel->load($quoteId);
+                    if (!$quoteModel->getId()
+                        || (int)$quoteModel->getCustomerId() !== (int)$this->getLoggedinCustomerId()
+                        || (int)$quoteModel->getStatus() !== QuoteStatus::STATE_INCOMPLETE
+                    ) {
+                        $this->messageManager->addErrorMessage(__('Please select an appropriate quote.'));
+                        return $this->resultRedirectFactory->create()->setPath('trade/quote');
+                    }
                     $quoteModel->setUpdatedAt($this->timezone->date());
                 } else {
-                    $customer = $this->getCustomer();
                     $customerAddress = $this->getCustomerAddress();
                     $quoteModel->setCustomerId($this->getLoggedinCustomerId());
                     $quoteModel->setStoreId($this->getCurrentStoreId());
                     $quoteModel->setEmailAddress($this->getCustomerData()->getEmail());
-                    $quoteModel->setCustomerNumber($customer ? $customer->getData('account_number') : null);
                     $quoteModel->setCompanyName($customerAddress ? $customerAddress->getCompany() : null);
+                    $quoteModel->setStatus(QuoteStatus::STATE_INCOMPLETE);
+                    $quoteModel->setQuoteType(TradeQuote::TYPE_QUOTE);
                     $quoteModel->setCreatedAt($this->timezone->date());
                 }
                 $quoteModel->save();
@@ -237,7 +244,7 @@ class AddToQuote extends \Magento\Framework\App\Action\Action
         }
 
         $this->getResponse()->representJson(
-            $this->objectManager->get(\Magento\Framework\Json\Helper\Data::class)->jsonEncode($result)
+            $this->jsonHelper->jsonEncode($result)
         );
     }
 

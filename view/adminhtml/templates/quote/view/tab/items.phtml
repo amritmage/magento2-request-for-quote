@@ -1,20 +1,20 @@
 <?php $_quote = $block->getQuote() ?>
 <section class="admin__page-section order-view-advanced-stock">
     <div class="admin__page-section-title">
-        <span class="title"><?php echo __('Quote Items') ?></span>
+        <span class="title"><?= $escaper->escapeHtml(__('Quote Items')) ?></span>
     </div>
     <div class="admin__page-section-content">
         
             <table class="data-grid">
                 <thead>
                     <tr>
-                        <th class="data-grid-th  no-link col-cache_type"><?php echo __('Sku') ?></th>
-                        <th class="data-grid-th  no-link col-cache_type"><?php echo __('Name') ?></th>
-                        <th class="data-grid-th  no-link col-cache_type"><?php echo __('Qty') ?></th>
-                        <th class="data-grid-th  no-link col-cache_type"><?php echo __('Unit Price') ?></th>
-                        <th class="data-grid-th  no-link col-cache_type"><?php echo __('Line Price') ?></th>
-                        <th class="data-grid-th  no-link col-cache_type"><?php echo __('Net Cost') ?></th>
-                        <th class="data-grid-th  no-link col-cache_type"><?php echo __('Customer Reference') ?></th>
+                        <th class="data-grid-th  no-link col-cache_type"><?= $escaper->escapeHtml(__('Sku')) ?></th>
+                        <th class="data-grid-th  no-link col-cache_type"><?= $escaper->escapeHtml(__('Name')) ?></th>
+                        <th class="data-grid-th  no-link col-cache_type"><?= $escaper->escapeHtml(__('Qty')) ?></th>
+                        <th class="data-grid-th  no-link col-cache_type"><?= $escaper->escapeHtml(__('Unit Price')) ?></th>
+                        <th class="data-grid-th  no-link col-cache_type"><?= $escaper->escapeHtml(__('Line Price')) ?></th>
+                        <th class="data-grid-th  no-link col-cache_type"><?= $escaper->escapeHtml(__('Net Cost')) ?></th>
+                        <th class="data-grid-th  no-link col-cache_type"><?= $escaper->escapeHtml(__('Customer Reference')) ?></th>
                     </tr>
                 </thead>
                 <tbody>

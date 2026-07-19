@@ -1,0 +1,83 @@
+{
+    "trade_quote": {
+        "column": {
+            "entity_id": true,
+            "customer_id": true,
+            "store_id": true,
+            "company_name": true,
+            "email_address": true,
+            "is_quoted": true,
+            "status": true,
+            "total_qty": true,
+            "email_status": true,
+            "quote_name": true,
+            "quote_comment": true,
+            "customer_reference": true,
+            "quote_type": true,
+            "created_at": true,
+            "updated_at": true,
+            "converted_at": true,
+            "ref_no": true,
+            "subtotal": true
+        },
+        "index": {
+            "TRADE_QUOTE_CUSTOMER_ID": true,
+            "TRADE_QUOTE_STORE_ID": true,
+            "TRADE_QUOTE_REF_NO": true,
+            "TRADE_QUOTE_QUOTE_TYPE_STATUS": true
+        },
+        "constraint": {
+            "PRIMARY": true
+        }
+    },
+    "trade_quote_address": {
+        "column": {
+            "address_id": true,
+            "quote_id": true,
+            "email": true,
+            "firstname": true,
+            "lastname": true,
+            "street": true,
+            "street1": true,
+            "city": true,
+            "region": true,
+            "region_id": true,
+            "postcode": true,
+            "telephone": true,
+            "country_id": true,
+            "company": true,
+            "address_type": true,
+            "created_at": true,
+            "updated_at": true
+        },
+        "index": {
+            "TRADE_QUOTE_ADDRESS_QUOTE_ID": true
+        },
+        "constraint": {
+            "PRIMARY": true,
+            "TRADE_QUOTE_ADDRESS_QUOTE_ID_TRADE_QUOTE_ENTITY_ID": true
+        }
+    },
+    "trade_quote_item": {
+        "column": {
+            "item_id": true,
+            "quote_id": true,
+            "sku": true,
+            "product_id": true,
+            "name": true,
+            "qty_ordered": true,
+            "unit_price": true,
+            "line_price": true,
+            "net_cost": true,
+            "customer_reference": true
+        },
+        "index": {
+            "TRADE_QUOTE_ITEM_QUOTE_ID": true,
+            "TRADE_QUOTE_ITEM_PRODUCT_ID": true
+        },
+        "constraint": {
+            "PRIMARY": true,
+            "TRADE_QUOTE_ITEM_QUOTE_ID_TRADE_QUOTE_ENTITY_ID": true
+        }
+    }
+}

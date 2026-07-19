@@ -314,9 +314,4 @@ class ViewRequest extends \Magento\Backend\Block\Widget\Form\Container
         );
     }
 
-    public function getQuoteData($quote_id)
-    {
-        $objectManager = \Magento\Framework\App\ObjectManager::getInstance();
-        return $objectManager->create(\Razecode\SimpleQuote\Model\TradeQuote::class)->load($quote_id);
-    }
 }

@@ -1,16 +1,19 @@
 <?php if ($items = $block->getQuoteItems()): ?>
     
-    <p><?php echo __('Thank you for your quote request ref #%1. A member of staff from your local branch will be in contact with you regarding your quote. Your quote request details are below:', $block->getQuoteId()) ?></p>
+    <p><?= $escaper->escapeHtml(__(
+        'Thank you for your quote request ref #%1. A member of staff from your local branch will be in contact with you regarding your quote. Your quote request details are below:',
+        $block->getQuoteId()
+    )) ?></p>
     <?php if ($block->getQuoteComment() && $block->isCommentEnableToUser() == 1): ?>
-        <p><strong><?php echo __('Comment: ') ?></strong><?php echo __($block->getQuoteComment()) ?></p>
+        <p><strong><?= $escaper->escapeHtml(__('Comment: ')) ?></strong><?= $escaper->escapeHtml(__($block->getQuoteComment())) ?></p>
     <?php endif; ?>
-    <p><?php echo __('Items'); ?>
+    <p><?= $escaper->escapeHtml(__('Items')) ?>
     <table class="email-items">
         <thead>
             <tr>
-                <th class="item-info"><?php echo __('Product Name'); ?></th>
-                <th class="item-info"><?php echo __('Product Sku'); ?></th>
-                <th class="item-info"><?php echo __('Quantity'); ?></th>
+                <th class="item-info"><?= $escaper->escapeHtml(__('Product Name')) ?></th>
+                <th class="item-info"><?= $escaper->escapeHtml(__('Product Sku')) ?></th>
+                <th class="item-info"><?= $escaper->escapeHtml(__('Quantity')) ?></th>
             </tr>
         </thead>
         <tbody>
@@ -18,17 +21,17 @@
                 <tr>
                     <td class="item-info">
                         <p class="product-name">
-                            <?php echo __($_item->getName()); ?>
+                            <?= $escaper->escapeHtml(__($_item->getName())) ?>
                         </p>
                     </td>
                     <td class="item-info">
                         <p class="product-sku">
-                            <?php echo __($_item->getSku()); ?>
+                            <?= $escaper->escapeHtml(__($_item->getSku())) ?>
                         </p>
                     </td>
                     <td class="item-info">
                         <p class="product-qty">
-                            <?php echo $_item->getQtyOrdered(); ?>
+                            <?= $escaper->escapeHtml((string)$_item->getQtyOrdered()) ?>
                         </p>
                     </td>
                 </tr>
@@ -37,5 +40,5 @@
         </tbody>
     </table>
     <br/>
-    <p><?php echo __('Many Thanks!'); ?>
+    <p><?= $escaper->escapeHtml(__('Many Thanks!')) ?>
 <?php endif; ?>

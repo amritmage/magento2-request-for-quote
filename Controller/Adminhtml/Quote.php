@@ -155,11 +155,11 @@ abstract class Quote extends \Magento\Backend\App\Action
         try {
             $quote = $this->tradeQuoteFactory->create()->load($quoteId);
         } catch (NoSuchEntityException $e) {
-            $this->messageManager->addError(__('This quote no longer exists.'));
+            $this->messageManager->addErrorMessage(__('This quote no longer exists.'));
             $this->_actionFlag->set('', self::FLAG_NO_DISPATCH, true);
             return false;
         } catch (InputException $e) {
-            $this->messageManager->addError(__('This quote no longer exists.'));
+            $this->messageManager->addErrorMessage(__('This quote no longer exists.'));
             $this->_actionFlag->set('', self::FLAG_NO_DISPATCH, true);
             return false;
         }

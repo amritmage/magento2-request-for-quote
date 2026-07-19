@@ -22,7 +22,7 @@ class View extends \Razecode\SimpleQuote\Controller\Adminhtml\Quote
                 
             } catch (\Exception $e) {
                 $this->logger->critical($e);
-                $this->messageManager->addError(__('Exception occurred during quote load'));
+                $this->messageManager->addErrorMessage(__('Exception occurred during quote load'));
                 $resultRedirect->setPath('trade/quote/index');
                 return $resultRedirect;
             }

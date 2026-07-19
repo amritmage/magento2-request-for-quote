@@ -16,6 +16,7 @@ use Magento\Sales\Model\Order\Email\Container\OrderIdentity;
 use Magento\Payment\Helper\Data as PaymentHelper;
 use Magento\Sales\Model\Order\Address\Renderer;
 use Razecode\SimpleQuote\Model\Source\QuoteStatus;
+use Razecode\SimpleQuote\Model\TradeQuote;
 
 class ApproveQuote extends \Magento\Backend\App\Action
 {
@@ -63,6 +64,7 @@ class ApproveQuote extends \Magento\Backend\App\Action
 
             $quote = $this->initQuote();
             $quote->setStatus(QuoteStatus::STATE_QUOTED);
+            $quote->setQuoteType(TradeQuote::TYPE_QUOTE);
             $quote->save();
 
             //$this->sendMailToCustomer($quote);
@@ -156,7 +158,7 @@ class ApproveQuote extends \Magento\Backend\App\Action
             return true;
 
         } catch (\Exception $e) {
-            $this->messageManager->addError(__($e->getMessage()));
+            $this->messageManager->addErrorMessage(__($e->getMessage()));
         }
     }
 
